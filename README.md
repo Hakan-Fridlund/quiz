@@ -1,118 +1,204 @@
-# Python Quiz Application
+# Python Quiz Application 🧠
 
-A command-line quiz application built in Python, featuring both multiple-choice and open-ended questions. The application supports randomized question selection, category filtering, an admin menu, persistent data storage, and a high-score system.
+An interactive quiz application built with Python and Streamlit, featuring multiple-choice and open-ended questions, randomized question selection, category filtering, user scores, and administrative functionality.
 
-## Features
+The project originally started as a command-line application and is now being extended into a graphical web application using Streamlit.
 
-### Quiz functionality
+The long-term goal is to deploy the application on **Streamlit Community Cloud** and use **Supabase** as the database for persistent storage of quiz questions and high scores.
 
-- **Multiple question types:** Supports both multiple-choice and open-ended questions.
-- **Randomized questions:** Questions are shuffled before each quiz.
+## ✨ Planned Features
+
+### 🎮 Quiz functionality
+
+- **Multiple question types:** Support for multiple-choice and open-ended questions.
+- **Randomized questions:** Shuffle questions before each quiz.
 - **Category selection:** Choose between Mathematics, Nature, Geography, or a mixed quiz.
-- **Custom quiz length:** Select how many questions you want to answer.
+- **Custom quiz length:** Select how many questions to answer.
 - **Case-insensitive answers:** Answers are not affected by letter casing.
+- **Score tracking:** Keep track of correct answers and quiz results.
 - **Replay option:** Restart the quiz after completing a round.
-- **Input validation:** Validates user input throughout the application to handle unexpected or invalid entries.
+- **Input validation:** Handle unexpected or invalid user input.
 
-### Admin functionality
+### ⚙️ Admin functionality
 
-- **Hidden admin menu:** Access the admin menu by entering `Admin` as the username and providing the correct password (default: admin123).
-- **Question management:** Add, display, and remove questions.
-- **High-score management:** View the current high-score list.
-- **Persistent question storage:** Save questions to a Pickle (`.pkl`) file and load them when the application starts.
+- **Admin interface:** A dedicated section for administrative tasks.
+- **Question management:** Add, display, and remove quiz questions.
+- **High-score management:** View and manage the leaderboard.
+- **Access control:** Restrict administrative functionality to authorized users.
 
-### High-score system
+### 🏆 High-score system
 
-- Saves high scores to a JSON (`.json`) file.
-- Loads previously saved scores on startup.
-- Displays the top five scores after completing a quiz.
-- Automatically removes the lowest score when the leaderboard is full and a new qualifying score is added.
+- Store and retrieve high scores from a persistent database.
+- Display the top five scores.
+- Maintain a leaderboard across application sessions.
+- Update scores when new qualifying results are submitted.
 
-### Command-line arguments
+## 🖥️ User Interfaces
 
-Uses Python's `argparse` module to allow users to provide their name directly when launching the application.
+The project contains an original command-line implementation and a new graphical interface under development.
 
-To access the admin menu, enter `Admin` as the name.
+### 🌐 Streamlit web interface
 
-Examples:
+The primary focus of the project is developing an interactive web application using Streamlit.
+
+Planned functionality includes:
+
+- Interactive quiz interface.
+- Multi-step forms and navigation.
+- Session state management using `st.session_state`.
+- Dedicated administrative interface.
+- Persistent storage through Supabase.
+- Online deployment using Streamlit Community Cloud.
+
+The web interface will be developed separately in `app.py`, reusing the existing quiz functionality where appropriate.
+
+### 💻 Command-line interface (CLI)
+
+The original command-line application is retained in `quiz.py`.
+
+It supports the original quiz functionality, administrative features, and command-line arguments using Python's `argparse` module.
+
+Run the original application with:
+
+```bash
+python quiz.py
+```
+
+You can also provide a username directly:
 
 ```bash
 python quiz.py --name "Alex"
 python quiz.py --name "Admin"
 ```
 
-Alternatively, the application prompts the user for their name if no command-line argument is provided.
+## ☁️ Deployment and Database
 
-## Technical Implementation
+The planned web application will use the following services:
 
-The project was developed with a focus on object-oriented programming, defensive coding, file handling, and maintainability.
+- **Streamlit Community Cloud:** Hosting and deployment of the Streamlit application.
+- **Supabase:** Cloud-based database for storing quiz questions, high scores, and other application data.
+- **GitHub:** Source code management and version control.
 
-Key concepts and techniques used:
+This architecture separates the application code from its persistent data storage, allowing quiz data and scores to remain available across application restarts and deployments.
 
-- **Object-oriented programming (OOP):** Uses classes, constructors, class methods, and instance methods to organize the application.
-- **Inheritance and subclasses:** Specialized question classes inherit from a common `Question` base class, allowing different question types to share common functionality while implementing their own behavior.
-- **Defensive programming:** Validates user input throughout the application and handles invalid entries and file-related errors to reduce the risk of unexpected behavior.
-- **File handling:** Uses JSON and Pickle to save and load persistent application data.
-- **Command-line interface:** Uses `argparse` to handle command-line arguments.
-- **Exception handling:** Handles potential file errors and other runtime exceptions.
-- **Data structures:** Uses lists, dictionaries, tuples, and list comprehensions.
-- **Control flow:** Uses loops, conditional statements, and pattern matching with `match/case`.
+## 📁 Project Structure
 
-## What I Learned
+```text
+quiz/
+│
+├── app.py                  # Streamlit user interface
+├── quiz.py                 # Original CLI implementation
+├── quiz_questions.pkl      # Original question storage
+├── quiz_highscore.json     # Original high-score storage
+├── requirements.txt        # Project dependencies
+└── README.md
+```
 
-Through this project, I gained practical experience in several important areas of Python programming:
+The file-based storage belongs to the original CLI implementation. The planned Streamlit version will use Supabase for persistent cloud storage.
 
-- Designing an object-oriented application using classes, inheritance, and specialized subclasses.
-- Writing defensive code by validating user input and anticipating potential errors throughout the application.
-- Working with file handling and persistent data storage using both JSON and Pickle.
-- Structuring application logic to make the code easier to maintain and extend.
-- Using command-line arguments with `argparse`.
-- Applying exception handling to manage unexpected situations and file-related errors.
+## 🛠️ Technical Implementation
 
-## Technologies
+The original application was developed with a focus on object-oriented programming, defensive coding, file handling, and maintainability.
 
-- Python 3
-- Standard Python libraries:
-  - `random`
-  - `json`
-  - `pickle`
-  - `argparse`
+The project also explores additional concepts through the development of the Streamlit interface.
 
-## Running the Application
+### Core Python concepts
 
-1. Clone the repository:
+- **Object-oriented programming (OOP):** Classes, constructors, class methods, and instance methods.
+- **Inheritance:** Specialized question classes inherit from a common Question base class.
+- **Defensive programming:** Input validation and error handling.
+- **File handling:** JSON and Pickle serialization.
+- **Command-line interface:** Argument handling with `argparse`.
+- **Data structures:** Lists, dictionaries, and tuples.
+- **Control flow:** Loops, conditional statements, and pattern matching with `match/case`.
+
+### Web application development
+
+- Building interactive web interfaces with Streamlit.
+- Managing application state with `st.session_state`.
+- Creating multi-step forms and interactive components.
+- Separating application logic from the user interface.
+- Connecting Python applications to Supabase.
+- Deploying web applications using Streamlit Community Cloud.
+
+## 🧰 Technologies
+
+- **Python 3**
+- **Streamlit** – Web application framework.
+- **Supabase** – Planned cloud database.
+- **Streamlit Community Cloud** – Planned application hosting.
+- **GitHub** – Version control and source code hosting.
+
+Standard Python libraries:
+
+- `random`
+- `json`
+- `pickle`
+- `argparse`
+
+## 🚀 Installation
+
+Clone the repository:
 
 ```bash
 git clone https://github.com/Hakan-Fridlund/quiz.git
 ```
 
-2. Navigate to the project directory:
+Navigate to the project directory:
 
 ```bash
 cd quiz
 ```
 
-3. Run the application:
+Create and activate a virtual environment:
+
+```bash
+python -m venv .venv
+```
+
+Windows PowerShell:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+Install the dependencies:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+## ▶️ Running the Application
+
+To run the original command-line application:
 
 ```bash
 python quiz.py
 ```
 
-## Data Storage and Security
+To run the Streamlit application:
 
-The application uses two file formats for persistent storage:
+```bash
+streamlit run app.py
+```
+
+## 🔒 Data Storage and Security
+
+The original CLI application uses two file formats for persistent storage:
 
 - **JSON (`quiz_highscore.json`):** Stores high scores in a human-readable format.
-- **Pickle (`quiz_questions.pkl`):** Stores quiz questions using Python's object serialization.
+- **Pickle (`quiz_questions.pkl`):** Stores quiz questions using Python object serialization.
 
-**Important:** The Pickle file is a binary data file and is not intended to be opened or edited in a text editor. Doing so will not display the data in a useful format, and saving changes from a text editor may corrupt the file. The application should handle this file through Python's Pickle functionality.
+The planned Streamlit application will use Supabase instead of local files for persistent cloud storage.
 
 Only load Pickle files from trusted sources. Loading an untrusted Pickle file can execute malicious code.
 
-## Project Background
+Sensitive configuration values, such as database credentials and API keys, should be stored securely using Streamlit secrets rather than hardcoded in the application.
 
-This project started as an assignment to create a basic quiz application and was subsequently expanded with additional functionality.
+## 📚 Project Background
 
-The original requirements were extended with administrative features, persistent data storage, a high-score system, command-line argument handling, and a more structured object-oriented design.
+This project started as an assignment to create a basic quiz application and was subsequently expanded with administrative features, persistent data storage, a high-score system, command-line argument handling, and a structured object-oriented design.
 
-The main goal was to apply and deepen my understanding of Python programming concepts while developing a more complete, maintainable, and interactive command-line application.
+The next development stage focuses on transforming the original application into an interactive web-based quiz using Streamlit.
+
+The goal is to preserve the original CLI implementation while developing a more accessible web interface with cloud-based data storage and online deployment.
