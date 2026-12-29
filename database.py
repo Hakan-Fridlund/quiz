@@ -6,11 +6,12 @@ def get_supabase_client(url, key):
     return create_client(url, key)
 
 
+
 def get_categories(supabase):
     """Fetch all quiz categories."""
-    response = supabase.table("categories").select("*").order("name").execute()
-
+    response = (supabase.table("categories").select("*").order("name").execute())
     return response.data
+
 
 def get_questions(supabase, category_id=None):
     """Fetch quiz questions, optionally filtered by category."""
@@ -20,7 +21,6 @@ def get_questions(supabase, category_id=None):
         query = query.eq("category_id", category_id)
 
     response = query.execute()
-
     return response.data
 
 
