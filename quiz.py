@@ -203,9 +203,9 @@ def view_highscore(highscore_dict):
         print("Topplistan är tom just nu!")
         return
     print("\nHIGHSCORELISTAN:")
-    #sorted function here makes a list of tuples instead of dictionary 
+    #sorted function here makes a list of tuples instead of dictionary
     sorted_highscore = sorted(highscore_dict.items(), key=lambda item: item[1], reverse=True)
-    
+
     for name, current_score in sorted_highscore:
         print(f"{name}: {current_score} poäng")
 
