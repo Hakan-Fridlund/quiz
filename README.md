@@ -81,6 +81,20 @@ The planned web application will use the following services:
 
 This architecture separates the application code from its persistent data storage, allowing quiz data and scores to remain available across application restarts and deployments.
 
+## 🗄️ Database schema
+
+The application uses a PostgreSQL database hosted on Supabase. Row Level Security (RLS) is enabled on all tables.
+
+| Table | Description | Relationships | Public access |
+|---|---|---|---|
+| `profiles` | Stores user profiles and unique usernames. | One-to-many with `quiz_attempts`. | Read |
+| `categories` | Stores quiz categories. | One-to-many with `questions` and `quiz_attempts`. | Read |
+| `questions` | Stores questions, answer options (JSONB), question types (`mcq` or `open`) and correct answers. | Many-to-one with `categories`; one-to-many with `question_answers`. | None |
+| `quiz_attempts` | Stores completed quizzes, scores and completion dates. | Many-to-one with `profiles` and optionally `categories`; one-to-many with `question_answers`. | None |
+| `question_answers` | Stores individual answers submitted during quiz attempts. | Many-to-one with `quiz_attempts` and `questions`. | None |
+
+Public leaderboards will be implemented separately to expose only the information required for ranking.
+
 ## 📁 Project Structure
 
 ```text
@@ -123,11 +137,9 @@ The project also explores additional concepts through the development of the Str
 
 ## 🧰 Technologies
 
-- **Python 3**
-- **Streamlit** – Web application framework.
-- **Supabase** – Planned cloud database.
-- **Streamlit Community Cloud** – Planned application hosting.
-- **GitHub** – Version control and source code hosting.
+- **Python 3.14**
+- **Streamlit** – Pythonbased web application framework.
+- **Supabase** – PostgreSQL cloud database.
 
 Standard Python libraries:
 
