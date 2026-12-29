@@ -85,12 +85,12 @@ This architecture separates the application code from its persistent data storag
 
 The application uses a PostgreSQL database hosted on Supabase. Row Level Security (RLS) is enabled on all tables.
 
-| Table | Description | Relationships | Public access |
-|---|---|---|---|
-| `profiles` | Stores user profiles and unique usernames. | One-to-many with `quiz_attempts`. | Read |
-| `categories` | Stores quiz categories. | One-to-many with `questions` and `quiz_attempts`. | Read |
-| `questions` | Stores questions, answer options (JSONB), question types (`mcq` or `open`) and correct answers. | Many-to-one with `categories`. | Read |
-| `quiz_attempts` | Stores completed quizzes, scores and completion dates. | Many-to-one with `profiles` and optionally `categories`. | Read |
+| Table | Description | Relationships |
+|---|---|---|
+| `profiles` | Stores user profiles and unique usernames. | One-to-many with `quiz_attempts`. |
+| `categories` | Stores quiz categories. | One-to-many with `questions` and `quiz_attempts`. |
+| `questions` | Stores questions, answer options (JSONB), question types (`mcq` or `open`) and correct answers. | Many-to-one with `categories`. |
+| `quiz_attempts` | Stores completed quizzes, scores and completion dates. | Many-to-one with `profiles` and optionally `categories`. |
 
 
 ## 📁 Project Structure
@@ -137,7 +137,7 @@ The project also explores additional concepts through the development of the Str
 
 - **Python 3.14**
 - **Streamlit** – Pythonbased web application framework.
-- **Supabase** – PostgreSQL cloud database.
+- **Supabase** – Cloud-hosted PostgreSQL database with Python client library for database operations.
 
 Standard Python libraries:
 
