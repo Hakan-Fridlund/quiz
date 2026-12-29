@@ -89,11 +89,9 @@ The application uses a PostgreSQL database hosted on Supabase. Row Level Securit
 |---|---|---|---|
 | `profiles` | Stores user profiles and unique usernames. | One-to-many with `quiz_attempts`. | Read |
 | `categories` | Stores quiz categories. | One-to-many with `questions` and `quiz_attempts`. | Read |
-| `questions` | Stores questions, answer options (JSONB), question types (`mcq` or `open`) and correct answers. | Many-to-one with `categories`; one-to-many with `question_answers`. | None |
-| `quiz_attempts` | Stores completed quizzes, scores and completion dates. | Many-to-one with `profiles` and optionally `categories`; one-to-many with `question_answers`. | None |
-| `question_answers` | Stores individual answers submitted during quiz attempts. | Many-to-one with `quiz_attempts` and `questions`. | None |
+| `questions` | Stores questions, answer options (JSONB), question types (`mcq` or `open`) and correct answers. | Many-to-one with `categories`. | Read |
+| `quiz_attempts` | Stores completed quizzes, scores and completion dates. | Many-to-one with `profiles` and optionally `categories`. | Read |
 
-Public leaderboards will be implemented separately to expose only the information required for ranking.
 
 ## 📁 Project Structure
 
