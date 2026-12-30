@@ -8,326 +8,128 @@ import streamlit as st
 # COLOR PALETTES
 # --------------------------------------------------
 
-# Scientific – custom Okabe-Ito palette, optimized for tritanopia
-okabe_ito = [
-    "#009E73", "#E69F00", "#0072B2", "#CC79A7",
-    "#56B4E9", "#D55E00", "#F0E442", "#000000",
-]
+okabe_ito = ["#009E73", "#E69F00", "#0072B2", "#CC79A7",
+    "#56B4E9", "#D55E00", "#F0E442", "#000000",]
+okabe_ito_dark = ["#56B4E9", "#F0E442", "#CC79A7", "#D55E00",
+    "#0072B2", "#E69F00", "#009E73", "#FFFFFF",]
 
-# Scientific – custom order for dark backgrounds
-okabe_ito_dark = [
-    "#56B4E9", "#F0E442", "#CC79A7", "#D55E00",
-    "#0072B2", "#E69F00", "#009E73", "#FFFFFF",
-]
+# Nordic: granskog, fjordblå, mossa, dimgrön, bergsgrå, tallbarr
+nordic = ["#245B50", "#356B8C", "#788B55", "#A4B5B0", "#8995A3", "#64745F"]
 
-# Nordic
-nordic = [
-    "#245B50",  # Granskog
-    "#356B8C",  # Fjordblå
-    "#788B55",  # Mossa
-    "#A4B5B0",  # Dimgrön
-    "#8995A3",  # Bergsgrå
-    "#64745F",  # Tallbarr
-]
-
-# Autumn – YlOrBr
-autumn = [
-    "#993404",  # Brun
-    "#D95F0E",  # Mörkorange
-    "#FE9929",  # Orange
-    "#FEC44F",  # Guldgul
-    "#FEE391",  # Gul
-    "#FFF7BC",  # Ljusgul
-]
+# Autumn – YlOrBr: brun till ljusgul
+autumn = ["#993404", "#D95F0E", "#FE9929", "#FEC44F", "#FEE391", "#FFF7BC"]
 
 
 # --------------------------------------------------
 # THEME DEFINITIONS
 # --------------------------------------------------
 
+def colors(text, accent, button_text, plot_bg, grid, axis, table_bg,
+           table_header, input_bg, input_border, selection_bg, card_bg,
+           border, expander_bg, **extra):
+    """Expand the base colors of one mode into all keys the app reads."""
+    return {
+        "font_color": text, "input_text": text, "selection_text": text,
+        "button_background": accent, "button_border": accent,
+        "input_focus": accent, "selection_accent": accent,
+        "button_text": button_text,
+        "plot_bgcolor": plot_bg, "paper_bgcolor": plot_bg,
+        "grid_color": grid, "axis_color": axis,
+        "table_background": table_bg, "table_header": table_header,
+        "input_background": input_bg, "input_border": input_border,
+        "input_radius": "4px",
+        "selection_background": selection_bg,
+        "card_background": card_bg, "card_border": border,
+        "expander_background": expander_bg, "expander_border": border,
+        **extra,
+    }
 
 
 THEMES = {
     "Scientific": {
         "description": (
             "Minimalistisk design med fokus på vetenskaplig visualisering "
-            "och tillgänglighet vid olika typer av färgseendedefekter."
+            "och tillgänglighet vid olika typer av färgseendedefekter. "
+            "[Visualization policy](https://github.com/Hakan-Fridlund/quiz/blob/main/visualization_policy.md)"
         ),
         "font": "Source Sans",
-        "heading_font": "Source Sans",
-        "base_radius": "small",
-        "button_radius": "small",
-        "style": "minimal",
-        "light": {
-            "font_color": "#262730",
-            "plot_bgcolor": "#FFFFFF",
-            "paper_bgcolor": "#FFFFFF",
-            "grid_color": "#E5E5E5",
-            "axis_color": "#555555",
-            # Tables
-            "table_background": "#FFFFFF",
-            "table_header": "#F0F2F6",
-            "table_font_color": "#262730",
-            "table_grid_color": "#D6D6D6",
-            "table_alternate": "#F7F8FA",
-            # Buttons
-            "button_background": "#0072B2",
-            "button_text": "#FFFFFF",
-            "button_border": "#0072B2",
-            # Input fields
-            "input_background": "#FFFFFF",
-            "input_text": "#262730",
-            "input_border": "#BFC3CA",
-            "input_focus": "#0072B2",
-            "input_radius": "4px",
-            # Radio buttons and selections
-            "selection_accent": "#0072B2",
-            "selection_background": "#E6F1F8",
-            "selection_text": "#262730",
-            # Containers and expanders
-            "card_background": "#FFFFFF",
-            "card_border": "#D6D6D6",
-            "expander_background": "#F7F8FA",
-            "expander_border": "#D6D6D6",
-        },
-        "dark": {
-            "font_color": "#EAEFF5",
-            "plot_bgcolor": "#111111",
-            "paper_bgcolor": "#111111",
-            "grid_color": "#333333",
-            "axis_color": "#AAAAAA",
-            # Tables
-            "table_background": "#1E1E1E",
-            "table_header": "#303030",
-            "table_font_color": "#EAEFF5",
-            "table_grid_color": "#454545",
-            "table_alternate": "#252525",
-            # Buttons
-            "button_background": "#56B4E9",
-            "button_text": "#111111",
-            "button_border": "#56B4E9",
-            # Input fields
-            "input_background": "#1E1E1E",
-            "input_text": "#EAEFF5",
-            "input_border": "#555555",
-            "input_focus": "#56B4E9",
-            "input_radius": "4px",
-            # Radio buttons and selections
-            "selection_accent": "#56B4E9",
-            "selection_background": "#243B4A",
-            "selection_text": "#EAEFF5",
-            # Containers and expanders
-            "card_background": "#1E1E1E",
-            "card_border": "#454545",
-            "expander_background": "#252525",
-            "expander_border": "#454545",
-        },
+        "base_radius": "4px", "button_radius": "4px",
+        "light": colors("#262730", "#0072B2", "#FFFFFF", "#FFFFFF", "#E5E5E5", "#555555",
+                        "#FFFFFF", "#F0F2F6", "#FFFFFF", "#8A8F98",
+                        "#E6F1F8", "#FFFFFF", "#D6D6D6", "#F7F8FA"),
+        "dark": colors("#EAEFF5", "#56B4E9", "#111111", "#111111", "#333333", "#AAAAAA",
+                       "#1E1E1E", "#303030", "#1E1E1E", "#737373",
+                       "#243B4A", "#1E1E1E", "#454545", "#252525"),
     },
-
     "Nordic": {
-        "description": (
-            "Nordisk design med inspiration från naturen."
-        ),
-        "font": "Source Sans",
-        "heading_font": "Lora",
-        "base_radius": "medium",
-        "button_radius": "large",
-        "style": "natural",
-        "light": {
-            "font_color": "#26332F",
-            "plot_bgcolor": "#F4F7F5",
-            "paper_bgcolor": "#F4F7F5",
-            "grid_color": "#DCE5E0",
-            "axis_color": "#64746F",
-            # Tables
-            "table_background": "#F4F7F5",
-            "table_header": "#DCE5E0",
-            "table_font_color": "#26332F",
-            "table_grid_color": "#C5D3CC",
-            "table_alternate": "#EAF0EC",
-            # Buttons
-            "button_background": "#356B8C",
-            "button_text": "#FFFFFF",
-            "button_border": "#356B8C",
-            # Input fields
-            "input_background": "#FFFFFF",
-            "input_text": "#26332F",
-            "input_border": "#B8C9C1",
-            "input_focus": "#356B8C",
-            "input_radius": "10px",
-            # Radio buttons and selections
-            "selection_accent": "#356B8C",
-            "selection_background": "#DFEAE5",
-            "selection_text": "#26332F",
-            # Containers and expanders
-            "card_background": "#FFFFFF",
-            "card_border": "#C5D3CC",
-            "expander_background": "#EAF0EC",
-            "expander_border": "#C5D3CC",
-        },
-        "dark": {
-            "font_color": "#E5EDE9",
-            "plot_bgcolor": "#172B27",
-            "paper_bgcolor": "#172B27",
-            "grid_color": "#344B43",
-            "axis_color": "#A4B5B0",
-
-            # Tables
-            "table_background": "#172B27",
-            "table_header": "#294039",
-            "table_font_color": "#E5EDE9",
-            "table_grid_color": "#40594F",
-            "table_alternate": "#20362F",
-            # Buttons
-            "button_background": "#8FB7AA",
-            "button_text": "#26332F",
-            "button_border": "#8FB7AA",
-            # Input fields
-            "input_background": "#20362F",
-            "input_text": "#E5EDE9",
-            "input_border": "#526D61",
-            "input_focus": "#8FB7AA",
-            "input_radius": "10px",
-            # Radio buttons and selections
-            "selection_accent": "#8FB7AA",
-            "selection_background": "#294039",
-            "selection_text": "#E5EDE9",
-            # Containers and expanders
-            "card_background": "#20362F",
-            "card_border": "#40594F",
-            "expander_background": "#20362F",
-            "expander_border": "#40594F",
-        },
+        "description": "Nordisk design med inspiration från naturen.",
+        "font": "Source Sans", "heading_font": "Lora",
+        "base_radius": "8px", "button_radius": "8px",
+        "light": colors("#26332F", "#245B50", "#FFFFFF", "#FFFFFF", "#DCE5E0", "#64746F",
+                        "#FFFFFF", "#DCE5E0", "#FFFFFF", "#B8C9C1",
+                        "#DFEAE5", "#FFFFFF", "#C5D3CC", "#FFFFFF",
+                        app_background="#F4F7F5", sidebar_background="#E5EDE9"),
+        "dark": colors("#E5EDE9", "#8FB7AA", "#172B27", "#20362F", "#344B43", "#A4B5B0",
+                       "#20362F", "#294039", "#20362F", "#526D61",
+                       "#294039", "#20362F", "#40594F", "#20362F",
+                       app_background="#172B27", sidebar_background="#12221F"),
     },
-
     "YlOrBr": {
         "description": (
             "Varm och lekfull design med inspiration från "
             "höstens gula, orange och bruna färger."
         ),
         "font": "Nunito",
-        "heading_font": "Nunito",
-        "base_radius": "large",
-        "button_radius": "full",
-        "style": "playful",
-        "light": {
-            "font_color": "#49301F",
-            "plot_bgcolor": "#FFFAF0",
-            "paper_bgcolor": "#FFFAF0",
-            "grid_color": "#E9DCC8",
-            "axis_color": "#80512D",
-            # Tables
-            "table_background": "#FFFAF0",
-            "table_header": "#F5E5C8",
-            "table_font_color": "#49301F",
-            "table_grid_color": "#E9DCC8",
-            "table_alternate": "#FFF3DE",
-            # Buttons
-            "button_background": "#B84A00",
-            "button_text": "#FFFFFF",
-            "button_border": "#B84A00",
-            # Input fields
-            "input_background": "#FFFFFF",
-            "input_text": "#49301F",
-            "input_border": "#D9B98E",
-            "input_focus": "#B84A00",
-            "input_radius": "14px",
-            # Radio buttons and selections
-            "selection_accent": "#B84A00",
-            "selection_background": "#FCE8C8",
-            "selection_text": "#49301F",
-            # Containers and expanders
-            "card_background": "#FFFFFF",
-            "card_border": "#E9DCC8",
-            "expander_background": "#FFF3DE",
-            "expander_border": "#E9DCC8",
-        },
-        "dark": {
-            "font_color": "#FFF1D6",
-            "plot_bgcolor": "#2B211A",
-            "paper_bgcolor": "#2B211A",
-            "grid_color": "#594331",
-            "axis_color": "#D5B58B",
-            # Tables
-            "table_background": "#2B211A",
-            "table_header": "#493626",
-            "table_font_color": "#FFF1D6",
-            "table_grid_color": "#594331",
-            "table_alternate": "#35291F",
-            # Buttons
-            "button_background": "#FE9929",
-            "button_text": "#2B211A",
-            "button_border": "#FE9929",
-            # Input fields
-            "input_background": "#35291F",
-            "input_text": "#FFF1D6",
-            "input_border": "#795A3D",
-            "input_focus": "#FE9929",
-            "input_radius": "14px",
-            # Radio buttons and selections
-            "selection_accent": "#FE9929",
-            "selection_background": "#493626",
-            "selection_text": "#FFF1D6",
-            # Containers and expanders
-            "card_background": "#35291F",
-            "card_border": "#594331",
-            "expander_background": "#35291F",
-            "expander_border": "#594331",
-        },
+        "base_radius": "16px", "button_radius": "999px",
+        "light": colors("#49301F", "#B84A00", "#FFFFFF", "#FFFAF0", "#E9DCC8", "#80512D",
+                        "#FFFAF0", "#F5E5C8", "#FFFFFF", "#D9B98E",
+                        "#FCE8C8", "#FFFFFF", "#E9DCC8", "#FFF3DE"),
+        "dark": colors("#FFF1D6", "#FE9929", "#2B211A", "#2B211A", "#594331", "#D5B58B",
+                       "#2B211A", "#493626", "#35291F", "#795A3D",
+                       "#493626", "#35291F", "#594331", "#35291F"),
     },
 }
-
-
 
 
 # --------------------------------------------------
 # THEME FUNCTIONS
 # --------------------------------------------------
 
+def get_mode():
+    """Return 'dark' or 'light' for the current user."""
+    return "dark" if st.context.theme.type == "dark" else "light"
+
+
 def get_palette(theme_name):
     """Return the categorical palette for the selected theme."""
-
-    if theme_name == "Scientific":
-        if st.context.theme.type == "dark":
-            return okabe_ito_dark
-        return okabe_ito
-
-    if theme_name == "Nordic":
-        return nordic
-
-    if theme_name == "YlOrBr":
-        if st.context.theme.type == "dark":
-            return autumn[::-1]
-        return autumn
+    dark = get_mode() == "dark"
+    palettes = {
+        "Scientific": okabe_ito_dark if dark else okabe_ito,
+        "Nordic": nordic,
+        "YlOrBr": autumn[::-1] if dark else autumn,
+    }
+    return palettes[theme_name]
 
 
 def get_theme(theme_name):
     """Return the design settings for the selected theme."""
-
     return THEMES[theme_name]
 
 
 def get_chart_theme(theme_name):
     """Return Plotly chart settings for the selected theme."""
-
     theme = get_theme(theme_name)
-
-    mode = "dark" if st.context.theme.type == "dark" else "light"
-
-    return {**theme[mode], "colorway": get_palette(theme_name), "font_family": theme["font"],}
+    return {**theme[get_mode()],
+            "colorway": get_palette(theme_name),
+            "font_family": theme["font"]}
 
 
 def style_dataframe(df, theme_name):
     """Apply the selected theme to a dataframe."""
-
-    theme = get_theme(theme_name)
-    mode = "dark" if st.context.theme.type == "dark" else "light"
-    colors = theme[mode]
-
-    return (df.style.set_properties(**{
-            "background-color": colors["table_background"],
-            "color": colors["font_color"],
-            "border-color": colors["grid_color"],})
-        .set_table_styles([{"selector": "th","props": [
-                    ("background-color", colors["table_header"]),
-                    ("color", colors["font_color"]),],},]))
+    c = get_theme(theme_name)[get_mode()]
+    cells = {"background-color": c["table_background"],
+             "color": c["font_color"],
+             "border-color": c["grid_color"]}
+    header = [("background-color", c["table_header"]), ("color", c["font_color"])]
+    return (df.style.set_properties(**cells)
+            .set_table_styles([{"selector": "th", "props": header}]))

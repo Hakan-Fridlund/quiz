@@ -19,116 +19,173 @@ if "selected_theme" not in st.session_state:
 # Functions
 #----------------------
 
+
 def apply_theme(theme_name):
     """Apply the selected theme to Streamlit components."""
 
     theme = get_theme(theme_name)
     mode = "dark" if st.context.theme.type == "dark" else "light"
-    colors = theme[mode]
+    c = theme[mode]
+
+    app_bg = c.get("app_background", c["card_background"])
+    sidebar_bg = c.get("sidebar_background", c["expander_background"])
+    text = c.get("text", c["input_text"])
 
     st.html(f"""
     <style>
-    .stApp {{
-        --primary-color: {colors["selection_accent"]} !important;
+    /* App, header, sidebar */
+    .stApp, [data-testid="stHeader"] {{
+        background-color: {app_bg};
+        color: {text};
     }}
+    [data-testid="stSidebar"] {{
+        background-color: {sidebar_bg};
+    }}
+    .stApp :is(h1, h2, h3, h4, h5, h6),
+    [data-testid="stWidgetLabel"] p,
+    [data-testid="stMarkdownContainer"] {{
+        color: {text};
+    }}
+
     /* Buttons */
-    .stButton > button {{
-        background-color: {colors["button_background"]};
-        color: {colors["button_text"]};
-        border: 1px solid {colors["button_border"]};
+    :is(.stButton, .stDownloadButton, .stFormSubmitButton) button {{
+        background-color: {c["button_background"]};
+        border: 1px solid {c["button_border"]};
         border-radius: {theme["button_radius"]};
         font-weight: 600;
     }}
-
-    .stButton > button:hover {{
+    :is(.stButton, .stDownloadButton, .stFormSubmitButton) button :is(p, span) {{
+        color: {c["button_text"]};
+    }}
+    :is(.stButton, .stDownloadButton, .stFormSubmitButton) button:hover {{
         filter: brightness(1.12);
-        border-color: {colors["button_border"]};
+        border-color: {c["button_border"]};
     }}
 
-    /* Text input */
-    .stTextInput [data-baseweb="input"] {{
-        background-color: {colors["input_background"]};
-        border: 2px solid {colors["input_border"]};
-        border-radius: {colors["input_radius"]};
-        box-shadow: none;
+    /* Progress bar */
+    [data-testid="stProgressBarTrack"] {{
+        background-color: {c["input_background"]};
+    }}
+    [data-testid="stProgressBarTrack"] > div {{
+        background-color: {c["selection_accent"]};
     }}
 
-    .stTextInput [data-baseweb="input"]:focus-within {{
-        border-color: {colors["input_focus"]} !important;
-        box-shadow: none !important;
-        outline: none !important;
+    /* Text input, text area, selectbox, multiselect */
+    [data-testid="stTextInputRootElement"],
+    [data-testid="stTextAreaRootElement"],
+    :is(.stSelectbox, .stMultiSelect) [role="group"]:has(input) {{
+        background-color: {c["input_background"]};
+        border: 1px solid {c["input_border"]};
+        border-radius: {c["input_radius"]};
     }}
-
-    .stTextInput input {{
-        color: {colors["input_text"]};
+    [data-testid="stTextInputRootElement"]:focus-within,
+    [data-testid="stTextAreaRootElement"]:focus-within,
+    :is(.stSelectbox, .stMultiSelect) [role="group"]:has(input):focus-within {{
+        border-color: {c["input_focus"]};
+        box-shadow: 0 0 0 1px {c["input_focus"]};
+    }}
+    :is(.stTextInput, .stSelectbox, .stMultiSelect) input,
+    .stTextArea textarea {{
         background-color: transparent;
-        outline: none !important;
-        box-shadow: none !important;
+        color: {c["input_text"]};
+        -webkit-text-fill-color: {c["input_text"]};
+        caret-color: {c["input_text"]};
+    }}
+    :is(.stSelectbox, .stMultiSelect) svg {{
+        color: {c["input_text"]};
     }}
 
-    /* Text area */
-    .st-key-test_answer [data-baseweb="textarea"] {{
-        background-color: {colors["input_background"]} !important;
-        border: 2px solid {colors["input_border"]} !important;
-        border-radius: {colors["input_radius"]} !important;
-        box-shadow: none !important;
-        outline: none !important;
-        overflow: hidden;
+    /* Multiselect tags */
+    .stMultiSelect [data-tag] {{
+        background-color: {c["selection_accent"]};
+    }}
+    .stMultiSelect [data-tag] * {{
+        color: {c["button_text"]};
     }}
 
-    .st-key-test_answer textarea {{
-        background-color: transparent !important;
-        color: {colors["input_text"]} !important;
-        border: none !important;
-        border-radius: inherit !important;
-        outline: none !important;
-        box-shadow: none !important;
+    /* Dropdown (rendered outside the widget) */
+    [data-testid="stSelectboxVirtualDropdown"],
+    [data-testid="stMultiSelectDropdown"],
+    :is([data-testid="stSelectboxVirtualDropdown"], [data-testid="stMultiSelectDropdown"]) [role="listbox"] {{
+        background-color: {c["input_background"]};
+    }}
+    [role="option"], [role="option"] * {{
+        color: {c["input_text"]};
+    }}
+    [role="option"]:is(:hover, [data-focused]) [data-item-hl] {{
+        background-color: {c["selection_background"]};
+        color: {c["selection_text"]};
     }}
 
-    .st-key-test_answer [data-baseweb="textarea"]:focus-within {{
-        border-color: {colors["input_focus"]} !important;
-        box-shadow: none !important;
-        outline: none !important;
+    /* Radio: outer circle and inner dot */
+    [data-testid="stRadioOption"] > div > div:first-child:not([data-testid]) {{
+        background-color: {c["input_border"]};
+    }}
+    [data-testid="stRadioOption"][data-selected] > div > div:first-child:not([data-testid]) {{
+        background-color: {c["selection_accent"]};
+    }}
+    [data-testid="stRadioOption"] > div > div:first-child:not([data-testid]) > div {{
+        background-color: {c["input_background"]};
     }}
 
-    .st-key-test_answer textarea:focus {{
-        outline: none !important;
-        box-shadow: none !important;
-    }}
-
-    /* Select boxes */
-    .stSelectbox [data-baseweb="select"] > div {{
-        background-color: {colors["input_background"]};
-        color: {colors["input_text"]};
-        border-color: {colors["input_border"]};
-        border-radius: {colors["input_radius"]};
-    }}
-
-    /* Radio buttons */
-    .stRadio [data-testid="stMarkdownContainer"] p {{
-        color: {colors["selection_text"]};
-    }}
-
-    .stRadio input {{
-        accent-color: {colors["selection_accent"]};
+    /* Checkbox */
+    [data-testid="stCheckbox"][data-selected] label > span + div {{
+        background-color: {c["selection_accent"]};
+        border-color: {c["selection_accent"]};
     }}
 
     /* Expanders */
-    .stExpander {{
-        background-color: {colors["expander_background"]};
-        border: 1px solid {colors["expander_border"]};
+    [data-testid="stExpander"] details {{
+        background-color: {c["expander_background"]};
+        border: 1px solid {c["expander_border"]};
         border-radius: {theme["base_radius"]};
     }}
 
-    /* Bordered containers */
-    div[data-testid="stVerticalBlockBorderWrapper"] {{
-        background-color: {colors["card_background"]};
-        border-color: {colors["card_border"]};
+    /* Containers with key="card..." */
+    [class*="st-key-card"] {{
+        background-color: {c["card_background"]};
+        border-color: {c["card_border"]};
         border-radius: {theme["base_radius"]};
     }}
+    /* Number input and date input */
+    [data-testid="stNumberInputContainer"],
+    [data-testid="stDateInputField"] {{
+        background-color: {c["input_background"]};
+        border: 1px solid {c["input_border"]};
+        border-radius: {c["input_radius"]};
+    }}
+    [data-testid="stNumberInputContainer"]:focus-within,
+    [data-testid="stDateInputField"]:focus-within {{
+        border-color: {c["input_focus"]};
+    }}
+    [data-testid="stNumberInputContainer"] :is(input, button),
+    [data-testid="stDateInputField"] :is([role="spinbutton"], [data-type="literal"], button) {{
+        background-color: transparent;
+        color: {c["input_text"]};
+        -webkit-text-fill-color: {c["input_text"]};
+    }}
 
+    /* Tabs */
+    [data-testid="stTab"][data-selected] p {{
+        color: {c["selection_accent"]};
+    }}
+    [data-testid="stTab"][data-selected] > div[data-rac] {{
+        background-color: {c["selection_accent"]};
+    }}
     </style>
     """)
+
+    # Heading font (only themes that define "heading_font")
+    font = theme.get("heading_font")
+    if font:
+        st.html(f"""
+        <style>
+        @import url("https://fonts.googleapis.com/css2?family={font}:wght@600;700&display=swap");
+        .stApp :is(h1, h2, h3, h4, h5, h6) {{
+            font-family: "{font}", serif !important;
+        }}
+        </style>
+        """)
 
 
 
@@ -190,6 +247,7 @@ with st.sidebar:
 
     # Theme selection
     st.write('Ljust och mörkt läge kan ändras via ⋮ (trepunktsmenyn) uppe till höger.')
+    st.button("Uppdatera",type="primary",size="large",width="stretch",)
     st.subheader("Välj tema")
 
     st.radio("Tema", options=list(THEMES.keys()), key="selected_theme", label_visibility="collapsed",)
@@ -198,12 +256,7 @@ with st.sidebar:
     palette = get_palette(st.session_state.selected_theme)
 
     st.caption(theme_settings["description"])
-    st.button(
-    "Uppdatera",
-    type="primary",
-    size="large",
-    width="stretch",
-)
+
 
 
     st.divider()
@@ -254,39 +307,148 @@ with main_tab:
     st.divider()
 
 
+
 #-----------------------------TEST----Remove
+    st.write("Streamlit version:", st.__version__)
+
     st.button(
-    "Starta quiz",
-    type="primary",
-    size="large",
-    width="stretch",
-)
+        "Starta quiz",
+        type="primary",
+        size="large",
+        width="stretch",
+    )
+
     st.text_area(
-    "Ditt svar",
-    height=180,
-    placeholder="Skriv ditt svar här...",
-    key="test_answer",
-    label_visibility="visible",
-)
+        "Ditt svar",
+        height=180,
+        placeholder="Skriv ditt svar här...",
+        key="test_answer",
+        label_visibility="visible",
+    )
+
     df_test = pd.DataFrame({
-    "Kategori": ["A", "B", "C", "D", "E", "F"],
-    "Värde": [10, 20, 15, 25, 18, 30],
+        "Kategori": ["A", "B", "C", "D", "E", "F"],
+        "Värde": [10, 20, 15, 25, 18, 30],
     })
 
-    st.dataframe(style_dataframe(df_test, st.session_state.selected_theme), use_container_width=True, hide_index=True)
+    st.subheader("Theme component tests")
 
+    col1, col2 = st.columns(2)
 
-    fig = px.bar(df_test, x="Kategori", y="Värde", color="Kategori", color_discrete_sequence=palette, title='Testdiagram')
+    with col1:
+        st.selectbox(
+            "Selectbox",
+            ["Scientific", "Nordic", "YlOrBr"],
+            key="test_selectbox",
+        )
+
+        st.radio(
+            "Radio buttons",
+            ["Option 1", "Option 2", "Option 3"],
+            key="test_radio",
+        )
+
+        st.text_area(
+            "Text area",
+            "Testing the selected theme.",
+            key="test_text_area",
+        )
+
+        st.slider(
+            "Slider",
+            min_value=0,
+            max_value=100,
+            value=50,
+            key="test_slider",
+        )
+
+        st.checkbox(
+            "Checkbox",
+            key="test_checkbox",
+        )
+
+        st.toggle(
+            "Toggle",
+            key="test_toggle",
+        )
+
+    with col2:
+        with st.expander("Expander test"):
+            st.write("Testing the expander background and border.")
+
+        with st.container(border=True, key='card_test'):
+            st.markdown("**Bordered container test**")
+            st.write("Testing the card background, border and radius.")
+
+        st.multiselect(
+            "Multiselect",
+            ["Scientific", "Nordic", "YlOrBr"],
+            default=["Scientific"],
+            key="test_multiselect",
+        )
+
+        st.number_input(
+            "Number input",
+            min_value=0,
+            max_value=100,
+            value=25,
+            key="test_number",
+        )
+
+        st.date_input(
+            "Date input",
+            key="test_date",
+        )
+
+    tab1, tab2, tab3 = st.tabs(["Tab 1", "Tab 2", "Tab 3"])
+
+    with tab1:
+        st.write("Tab 1 content")
+
+    with tab2:
+        st.write("Tab 2 content")
+
+    with tab3:
+        st.write("Tab 3 content")
+
+    st.progress(65, text="Progress bar test")
+
+    st.dataframe(
+    style_dataframe(df_test, st.session_state.selected_theme),
+    width="stretch",   # istället för use_container_width=True
+    hide_index=True,)
+
+    fig = px.bar(
+        df_test,
+        x="Kategori",
+        y="Värde",
+        color="Kategori",
+        color_discrete_sequence=palette,
+        title="Testdiagram",
+    )
 
     chart_theme = get_chart_theme(st.session_state.selected_theme)
 
-    fig.update_layout(colorway=chart_theme["colorway"],plot_bgcolor=chart_theme["plot_bgcolor"],
+    fig.update_layout(
+        colorway=chart_theme["colorway"],
+        plot_bgcolor=chart_theme["plot_bgcolor"],
         paper_bgcolor=chart_theme["paper_bgcolor"],
-        font=dict(family=chart_theme["font_family"],color=chart_theme["font_color"],),
-        xaxis=dict(gridcolor=chart_theme["grid_color"], linecolor=chart_theme["axis_color"],),
-        yaxis=dict(gridcolor=chart_theme["grid_color"], linecolor=chart_theme["axis_color"],),)
+        font=dict(
+            family=chart_theme["font_family"],
+            color=chart_theme["font_color"],
+        ),
+        xaxis=dict(
+            gridcolor=chart_theme["grid_color"],
+            linecolor=chart_theme["axis_color"],
+        ),
+        yaxis=dict(
+            gridcolor=chart_theme["grid_color"],
+            linecolor=chart_theme["axis_color"],
+        ),
+    )
 
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch", theme=None)
+
 #------------------------------
 
     # TODO: Quiz interface
