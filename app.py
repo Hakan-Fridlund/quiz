@@ -1,3 +1,7 @@
+"""
+Streamlit application, graphic UI for the quiz.
+"""
+
 import streamlit as st
 import pandas as pd
 import plotly.express as px
@@ -292,7 +296,7 @@ with st.sidebar:
 # MAIN TABS
 # --------------------------------------------------
 
-main_tab, admin_tab, test_tab = st.tabs(["Main", "Admin Meny", 'Komponent Test'])
+main_tab, admin_tab, test_tab, about_tab = st.tabs(['Quiz', 'Admin Meny', 'Komponent-test', 'Om'])
 
 
 # --------------------------------------------------
@@ -301,6 +305,7 @@ main_tab, admin_tab, test_tab = st.tabs(["Main", "Admin Meny", 'Komponent Test']
 
 with main_tab:
 
+    st.title("Välkommen till Tänktwist Quiz")
     logo_filename = Path(LOGOS[st.session_state.selected_logo])
     logo_suffix = LOGO_THEME_SUFFIX[st.session_state.selected_theme]
     logo_path = LOGO_DIR / f"{logo_filename.stem}{logo_suffix}{logo_filename.suffix}"
@@ -310,13 +315,16 @@ with main_tab:
     with center:
         st.image(str(logo_path))
 
-    st.title("Välkommen till Tänktwist Quiz")
-    st.write("Quizapplikationen kommer att byggas här.")
     st.divider()
+    st.write("Quizapplikationen kommer att byggas här.")
 
 
 
-#-----------------------------TEST----Remove
+
+#---------------------------------------------------------
+# Component test tab, dummby buttons for demo purpase
+#-----------------------------------------------------
+
 with test_tab:
 
     st.header('Dummy-knappar i test/demosyfte')
@@ -474,15 +482,70 @@ with admin_tab:
     st.title("Administration")
 
     questions_tab, categories_tab = st.tabs(
-        ["Questions", "Categories"]
+        ['Frågor', 'Kategorier']
     )
 
     with questions_tab:
-        st.subheader("Manage questions")
+        st.subheader('Hantera frågor')
 
         # TODO: Question administration
 
     with categories_tab:
-        st.subheader("Manage categories")
+        st.subheader('Hantera kategorier')
 
         # TODO: Category administration
+
+with about_tab:
+    with st.container(border=True, key="card_about"):
+        st.subheader("Om Projektet")
+        st.markdown(
+            "Tänktwist Quiz är mitt portfolioprojekt och började som en "
+            "kommandoradsapplikation (CLI) i Python. Den byggs nu vidare till en "
+            "webbapp där målet är ett quiz med flervals- och öppna frågor, "
+            "valbara kategorier, slumpad frågeordning och topplista i ett grafiskt interface."
+            "Med databaslagring och webpublicering. "
+            "AI har använts som stöd vid skapandet av appens animerade logotyper."
+        )
+
+        st.markdown("#### Teknik och databas")
+        st.markdown(
+            "- **Python** med objektorienterad programmering\n"
+            "- **Streamlit** för webbgränssnittet och Streamlit Community Cloud för driften\n"
+            "- **Supabase** (PostgreSQL) med Row Level Security för querys, "
+            "användare och resultat\n"
+            "- **Plotly** för interaktiva diagram.\n"
+            "- **GitHub** för versionshantering"
+        )
+
+        st.markdown("#### Statistik")
+        st.markdown(
+            "Statistikdelen kommer att angränsa till dashboard-utveckling, "
+            "där quizresultaten presenteras med interaktiva diagram och "
+            "nyckeltal."
+        )
+
+        st.markdown("#### Visualiseringar")
+        st.markdown(
+            "Projektet följer min visualiseringspolicy, med fokus på "
+            "tydlighet, tillgänglighet vid färgseendedefekter, läsbarhet i "
+            "gråskala och att data inte förvrängs. Grundpaletten är en "
+            "anpassad version av Okabe–Ito, och för många kategorier finns "
+            "en Glasbey-baserad palett med 20 färger."
+        )
+        st.link_button(
+            "Läs visualiseringspolicyn",
+            "https://github.com/Hakan-Fridlund/quiz/blob/main/visualization_policy.md",
+        )
+        st.divider()
+
+        left, center, right = st.columns([1, 2, 1])
+
+        with center:
+            st.markdown(
+        """
+        <div style="text-align: center; font-size: 0.85rem;">
+            TänkTwist · Quizapplikation byggd med Python och Streamlit<br>
+            © 2026 Håkan Fridlund
+        </div>
+        """,
+            unsafe_allow_html=True,)
