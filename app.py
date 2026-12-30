@@ -19,6 +19,8 @@ if "selected_theme" not in st.session_state:
 # Functions
 #----------------------
 
+# CSS styling for themes showcase
+# NOT RECOMMENDED. use config.toml instead and stick to dark and light themes
 
 def apply_theme(theme_name):
     """Apply the selected theme to Streamlit components."""
@@ -221,12 +223,9 @@ LOGOS = {
     "Box": "tanktwist_box.gif",
     "Hjärna": "tanktwist_hjarna.gif",
     "Pokal": "tanktwist_pokal.gif",
-}
-LOGO_THEME_SUFFIX = {
-    "Scientific": "",
-    "Nordic": "_nordic",
-    "YlOrBr": "_autumn",
-}
+    }
+
+LOGO_THEME_SUFFIX = {"Scientific": "", "Nordic": "_nordic", "YlOrBr": "_autumn",}
 
 
 
@@ -284,7 +283,7 @@ with st.sidebar:
 # MAIN TABS
 # --------------------------------------------------
 
-main_tab, admin_tab = st.tabs(["Main", "Admin Meny"])
+main_tab, admin_tab, test_tab = st.tabs(["Main", "Admin Meny", 'Komponent Test'])
 
 
 # --------------------------------------------------
@@ -309,17 +308,20 @@ with main_tab:
 
 
 #-----------------------------TEST----Remove
+with test_tab:
+
+    st.header('Dummy-knappar i test/demosyfte')
     st.write("Streamlit version:", st.__version__)
 
     st.button(
-        "Starta quiz",
+        "Tryck här",
         type="primary",
         size="large",
         width="stretch",
     )
 
     st.text_area(
-        "Ditt svar",
+        "Skriv här",
         height=180,
         placeholder="Skriv ditt svar här...",
         key="test_answer",
@@ -331,7 +333,7 @@ with main_tab:
         "Värde": [10, 20, 15, 25, 18, 30],
     })
 
-    st.subheader("Theme component tests")
+    st.subheader("Tema komponent-tester")
 
     col1, col2 = st.columns(2)
 
