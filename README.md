@@ -6,6 +6,8 @@ The project originally started as a command-line application and is now being ex
 
 The long-term goal is to deploy the application on **Streamlit Community Cloud** and use **Supabase** as the database for persistent storage of quiz questions and high scores.
 
+The project uses my own [visualization policy](visualization_policy.md), covering color palettes, accessibility and general design principles for figures.
+
 **Try the deployed prototype (work in progress):**  
 **[Open Tänktwist Quiz](https://tanktwist-quiz.streamlit.app/)**
 
