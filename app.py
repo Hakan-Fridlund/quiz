@@ -1,8 +1,9 @@
-
 import streamlit as st
+import pandas as pd
+import plotly.express as px
 from pathlib import Path
 from streamlit_image_select import image_select
-
+from themes import THEMES, get_palette, get_theme
 
 # --------------------------------------------------
 # PAGE CONFIGURATION
@@ -35,29 +36,18 @@ LOGOS = {
     "Hjärna": "tanktwist_hjarna.gif",
     "Pokal": "tanktwist_pokal.gif",
 }
+LOGO_THEME_SUFFIX = {
+    "Scientific": "",
+    "Nordic": "_nordic",
+    "YlOrBr": "_autumn",
+}
+
+
 
 LOGO_NAMES = list(LOGOS.keys())
 LOGO_THUMB_PATHS = [str(LOGO_DIR / f"{Path(filename).stem}_thumb.gif") for filename in LOGOS.values()]
 
 
-# --------------------------------------------------
-# THEMES
-# --------------------------------------------------
-
-THEMES = {
-    "Scientific": (
-        "Minimalistisk design och en vetenskaplig färgpalett "
-        "anpassad för tillgänglighet vid olika typer av färgseendedefekter."
-    ),
-    "Nordic": (
-        "Nordisk design med naturliga färgnyanser och inspiration från "
-        "naturen."
-    ),
-    "YlOrBr": (
-        "Varm färgpalett i gult, orange och brunt med inspiration från "
-        "höstens färger."
-    ),
-}
 
 
 # --------------------------------------------------
@@ -84,14 +74,13 @@ with st.sidebar:
     st.write('Ljust och mörkt läge kan ändras via ⋮ (trepunktsmenyn) uppe till höger.')
     st.subheader("Välj tema")
 
-    st.radio(
-        "Tema",
-        options=list(THEMES.keys()),
-        key="selected_theme",
-        label_visibility="collapsed",
-    )
+    st.radio("Tema", options=list(THEMES.keys()), key="selected_theme", label_visibility="collapsed",)
 
-    st.caption(THEMES[st.session_state.selected_theme])
+    theme_settings = get_theme(st.session_state.selected_theme)
+    palette = get_palette(st.session_state.selected_theme)
+
+    st.caption(theme_settings["description"])
+
 
     st.divider()
 
@@ -129,7 +118,9 @@ with main_tab:
 
 
 
-    logo_path = LOGO_DIR / LOGOS[st.session_state.selected_logo]
+    logo_filename = Path(LOGOS[st.session_state.selected_logo])
+    logo_suffix = LOGO_THEME_SUFFIX[st.session_state.selected_theme]
+    logo_path = LOGO_DIR / f"{logo_filename.stem}{logo_suffix}{logo_filename.suffix}"
 
     left, center, right = st.columns([1, 2, 1])
 
@@ -138,6 +129,25 @@ with main_tab:
 
     st.title("Välkommen till Tänktwist Quiz")
     st.write("Quizapplikationen kommer att byggas här.")
+
+    st.divider()
+#-----------------------------TEST----Remove
+    df_test = pd.DataFrame({
+    "Kategori": ["A", "B", "C", "D", "E", "F"],
+    "Värde": [10, 20, 15, 25, 18, 30],
+    })
+
+    fig = px.bar(
+    df_test,
+    x="Kategori",
+    y="Värde",
+    color="Kategori",
+    color_discrete_sequence=palette,
+    title='Testdiagram'
+    )
+
+    st.plotly_chart(fig, use_container_width=True)
+#------------------------------
 
     # TODO: Quiz interface
 
