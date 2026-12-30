@@ -177,14 +177,23 @@ def apply_theme(theme_name):
     </style>
     """)
 
-    # Heading font (only themes that define "heading_font")
-    font = theme.get("heading_font")
-    if font:
+    # Fonts (Source Sans is built into Streamlit and needs no loading)
+    body_font = theme["font"]
+    heading_font = theme.get("heading_font", body_font)
+    imports = "".join(
+        f'@import url("https://fonts.googleapis.com/css2?family={name}:wght@400;600;700&display=swap");'
+        for name in {body_font, heading_font} - {"Source Sans"}
+    )
+    if imports:
         st.html(f"""
         <style>
-        @import url("https://fonts.googleapis.com/css2?family={font}:wght@600;700&display=swap");
+        {imports}
+        .stApp, .stApp :is(p, li, label, input, textarea, button, th, td),
+        [role="option"] {{
+            font-family: "{body_font}", "Source Sans", sans-serif !important;
+        }}
         .stApp :is(h1, h2, h3, h4, h5, h6) {{
-            font-family: "{font}", serif !important;
+            font-family: "{heading_font}", "Source Sans", sans-serif !important;
         }}
         </style>
         """)
