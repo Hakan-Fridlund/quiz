@@ -6,8 +6,13 @@ certifi==2026.11.20
 cffi==2.1.1
 charset-normalizer==3.5.3
 click==8.5.1
+cmap==0.8.0
+cmcrameri==2.0.2
+contourpy==1.4.0
 cryptography==51.0.1
+cycler==0.12.1
 deprecation==2.1.0
+fonttools==4.69.1
 h11==0.16.0
 h2==4.4.1
 hpack==4.2.0
@@ -19,7 +24,9 @@ itsdangerous==2.2.0
 Jinja2==3.1.6
 jsonschema==4.26.0
 jsonschema-specifications==2025.9.1
+kiwisolver==1.5.1
 MarkupSafe==3.0.4
+matplotlib==3.11.2
 multidict==7.3.0
 narwhals==2.31.0
 numpy==2.5.5
@@ -36,6 +43,7 @@ pydantic==2.14.4
 pydantic_core==2.50.5
 pydeck==0.9.4
 PyJWT==2.15.1
+pyparsing==3.3.4
 python-dateutil==4.0.0
 python-multipart==0.0.37
 realtime==2.34.3
