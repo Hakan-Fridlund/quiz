@@ -2,9 +2,6 @@
 Streamlit application, graphic UI for the quiz.
 """
 
-import themes
-st.write("Themes file:", themes.__file__)
-st.write("Continuous scale:", hasattr(themes, "get_continuous_scale"))
 import streamlit as st
 import pandas as pd
 import random
@@ -12,7 +9,7 @@ import plotly.express as px
 from pathlib import Path
 from streamlit_image_select import image_select
 from themes import (THEMES, get_palette, get_theme,
-    get_chart_theme, style_dataframe)
+    get_chart_theme, get_continuous_scale, style_dataframe)
 import database as db
 import quiz
 import viz
