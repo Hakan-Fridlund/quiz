@@ -132,3 +132,36 @@ def sync_questions(supabase, edited_questions):
             supabase.table("questions").update(data).eq(
                 "question_id", question["question_id"]
             ).execute()
+
+
+def add_category(supabase, name):
+    """Add a new quiz category."""
+    response = supabase.table("categories").insert({
+        "name": name
+    }).execute()
+
+    return response.data[0]
+
+def add_question(supabase, question):
+    """Add a new quiz question."""
+    data = {
+        "category_id": question["category_id"],
+        "question_text": question["question_text"],
+        "question_type": "mcq",
+        "options": question["options"],
+        "correct_answer": question["correct_answer"]
+    }
+
+    response = supabase.table("questions").insert(data).execute()
+    return response.data[0]
+
+
+def save_category_stats(supabase, stats):
+    """Saves the category stats from a finished round."""
+    response = (
+        supabase
+        .table("quiz_category_stats")
+        .insert(stats)
+        .execute()
+    )
+    return response.data
