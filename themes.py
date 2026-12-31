@@ -44,12 +44,6 @@ CONTINUOUS_SCALES = {
 }
 
 
-def get_continuous_scale(theme_name):
-    """Return continuous color scale for selected theme."""
-
-    return CONTINUOUS_SCALES[theme_name][get_mode()]
-
-
 # --------------------------------------------------
 # THEME DEFINITIONS
 # --------------------------------------------------
@@ -163,3 +157,9 @@ def style_dataframe(df, theme_name):
     header = [("background-color", c["table_header"]), ("color", c["font_color"])]
     return (df.style.set_properties(**cells)
             .set_table_styles([{"selector": "th", "props": header}]))
+
+
+def get_continuous_scale(theme_name):
+    """Return continuous color scale for selected theme."""
+
+    return CONTINUOUS_SCALES[theme_name][get_mode()]
