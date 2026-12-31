@@ -470,7 +470,7 @@ main_tab, statistics_tab, admin_tab, test_tab, about_tab = st.tabs(['Quiz', 'Hig
 
 with main_tab:
 
-    st.title("Välkommen till Tänktwist Quiz")
+    # st.title("Välkommen till Tänktwist Quiz")
 
     logo_filename = Path(LOGOS[st.session_state.selected_logo])
     logo_suffix = LOGO_THEME_SUFFIX[st.session_state.selected_theme]
@@ -522,7 +522,7 @@ with main_tab:
 
         player = st.session_state.player
 
-        st.subheader(f"Välkommen, {player['username']}!")
+        st.subheader(f"Inloggad som: {player['username']}")
 
         if st.button("Byt spelare"):
             st.session_state.player = None
@@ -535,7 +535,7 @@ with main_tab:
         # --------------------------------------------------
         # QUIZ SETTINGS
         # --------------------------------------------------
-        st.subheader("Starta ett quiz")
+        st.header("Starta ett quiz")
 
         categories = db.get_categories(supabase)
         all_questions = db.get_questions(supabase)
@@ -750,7 +750,9 @@ with main_tab:
         # PLAYER STATISTICS
         # --------------------------------------------------
         st.divider()
-        st.subheader("Din statistik")
+        st.divider()
+
+        st.subheader("Din statistik:")
 
         if st.session_state.player:
             progress = db.get_progress_data(
@@ -760,7 +762,7 @@ with main_tab:
 
             if progress["attempts"]:
                 # Individual progress
-                st.subheader("Din utveckling")
+                st.markdown("##### Utveckling")
 
                 category_names = [
                     category["name"]
@@ -800,7 +802,7 @@ with main_tab:
                     )
 
                 # Category sunburst
-                st.subheader("Rätt och fel per kategori")
+                st.markdown("##### Andel rätt")
 
                 category_data = prepare_category_data(progress)
 
