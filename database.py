@@ -58,45 +58,62 @@ def get_profile(supabase, username):
 
     return response.data[0] if response.data else None
 
-def get_leaderboard(supabase, category_id=None, limit=10):
-    """Fetch the best quiz result for each user."""
-    query = supabase.table("quiz_attempts").select("*")
+def get_leaderboard(supabase, limit=10):
+    """Fetch leaderboard sorted by best round score and total score."""
 
-    if category_id is not None:
-        query = query.eq("category_id", category_id)
+    attempts = (
+        supabase.table("quiz_attempts")
+        .select("user_id, score, total_questions")
+        .execute()
+        .data
+    )
 
-    attempts = query.execute().data
-    profiles = supabase.table("profiles").select("user_id, username").execute().data
+    profiles = (
+        supabase.table("profiles")
+        .select("user_id, username")
+        .execute()
+        .data
+    )
 
-    usernames = {profile["user_id"]: profile["username"] for profile in profiles}
+    usernames = {
+        profile["user_id"]: profile["username"]
+        for profile in profiles
+    }
 
-    best_results = {}
+    leaderboard = {}
 
     for attempt in attempts:
         user_id = attempt["user_id"]
-        total = attempt["total_questions"]
+        score = attempt["score"]
+        total_questions = attempt["total_questions"]
 
-        if total == 0:
-            continue
-
-        percentage = attempt["score"] / total * 100
-
-        if user_id not in best_results or percentage > best_results[user_id]["percentage"]:
-            best_results[user_id] = {
+        if user_id not in leaderboard:
+            leaderboard[user_id] = {
                 "username": usernames.get(user_id, "Unknown"),
-                "score": attempt["score"],
-                "total_questions": total,
-                "percentage": percentage,
-                "completed_at": attempt["completed_at"]
+                "best_score": score,
+                "best_total_questions": total_questions,
+                "total_score": 0
             }
 
-    leaderboard = sorted(
-        best_results.values(),
-        key=lambda result: result["percentage"],
+        if score > leaderboard[user_id]["best_score"]:
+            leaderboard[user_id]["best_score"] = score
+            leaderboard[user_id]["best_total_questions"] = total_questions
+
+        leaderboard[user_id]["total_score"] += score
+
+    results = sorted(
+        leaderboard.values(),
+        key=lambda player: (
+            player["best_score"],
+            player["total_score"]
+        ),
         reverse=True
     )
 
-    return leaderboard[:limit]
+    for position, player in enumerate(results, start=1):
+        player["position"] = position
+
+    return results[:limit]
 
 
 def sync_questions(supabase, edited_questions):
@@ -165,3 +182,38 @@ def save_category_stats(supabase, stats):
         .execute()
     )
     return response.data
+
+
+def get_progress_data(supabase, user_id):
+    """Fetch quiz and category results for an individual player."""
+
+    attempts = (
+        supabase.table("quiz_attempts")
+        .select("attempt_id, completed_at, score, total_questions")
+        .eq("user_id", user_id)
+        .order("completed_at")
+        .execute()
+        .data
+    )
+
+    category_stats = (
+        supabase.table("quiz_category_stats")
+        .select("attempt_id, category_id, correct_answers, wrong_answers")
+        .eq("user_id", user_id)
+        .execute()
+        .data
+    )
+
+    categories = (
+        supabase.table("categories")
+        .select("category_id, name")
+        .order("name")
+        .execute()
+        .data
+    )
+
+    return {
+        "attempts": attempts,
+        "category_stats": category_stats,
+        "categories": categories
+    }

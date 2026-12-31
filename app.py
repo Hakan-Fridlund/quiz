@@ -8,9 +8,11 @@ import random
 import plotly.express as px
 from pathlib import Path
 from streamlit_image_select import image_select
-from themes import THEMES, get_palette, get_theme, get_chart_theme, style_dataframe
+from themes import (THEMES, get_palette, get_theme,
+    get_chart_theme, get_continuous_scale,style_dataframe)
 import database as db
 import quiz
+import viz
 
 MAX_QUESTIONS = 20
 
@@ -84,7 +86,113 @@ def build_category_stats(user_id, attempt_id, answers):
     return list(stats.values())
 
 
+def format_leaderboard(data):
+    """Format leaderboard for display."""
 
+    rows = []
+
+    for player in data:
+        position = player["position"]
+
+        if position == 1:
+            position = "🥇"
+        elif position == 2:
+            position = "🥈"
+        elif position == 3:
+            position = "🥉"
+
+        rows.append({
+            "Position": position,
+            "Namn": player["username"],
+            "Bästa omgång": (
+                f'{player["best_score"]}/'
+                f'{player["best_total_questions"]}'
+            ),
+            "Totalpoäng": player["total_score"]
+        })
+
+    return pd.DataFrame(rows)
+
+
+def prepare_progress_data(progress_data, selected_series):
+    """Prepare daily accuracy data for the progress chart."""
+
+    attempts = pd.DataFrame(progress_data["attempts"])
+
+    if attempts.empty:
+        return pd.DataFrame(columns=["date", "series", "accuracy"])
+
+    attempts["date"] = (
+        pd.to_datetime(attempts["completed_at"], utc=True)
+        .dt.tz_convert("Europe/Stockholm")
+        .dt.date
+    )
+
+    total = (
+        attempts.groupby("date")
+        .agg(
+            correct=("score", "sum"),
+            answered=("total_questions", "sum")
+        )
+        .reset_index()
+    )
+
+    total["accuracy"] = total["correct"] / total["answered"] * 100
+    total["series"] = "Total"
+
+    results = [total[["date", "series", "accuracy"]]]
+
+    if progress_data["category_stats"]:
+        stats = pd.DataFrame(progress_data["category_stats"])
+        categories = pd.DataFrame(progress_data["categories"])
+
+        stats = stats.merge(categories, on="category_id")
+        stats = stats.merge(
+            attempts[["attempt_id", "date"]],
+            on="attempt_id"
+        )
+
+        category_data = (
+            stats.groupby(["date", "name"])
+            .agg(
+                correct=("correct_answers", "sum"),
+                wrong=("wrong_answers", "sum")
+            )
+            .reset_index()
+        )
+
+        category_data["accuracy"] = (
+            category_data["correct"]
+            / (category_data["correct"] + category_data["wrong"])
+            * 100
+        )
+
+        category_data = category_data.rename(columns={"name": "series"})
+        results.append(category_data[["date", "series", "accuracy"]])
+
+    data = pd.concat(results, ignore_index=True)
+
+    return data[data["series"].isin(selected_series)]
+
+
+def prepare_category_data(progress_data):
+    """Prepare aggregated correct and incorrect answers by category."""
+
+    stats = pd.DataFrame(progress_data["category_stats"])
+    categories = pd.DataFrame(progress_data["categories"])
+
+    if stats.empty:
+        return pd.DataFrame(
+            columns=["name", "correct_answers", "wrong_answers"]
+        )
+
+    stats = stats.merge(categories, on="category_id")
+
+    return (
+        stats.groupby("name", as_index=False)
+        [["correct_answers", "wrong_answers"]]
+        .sum()
+    )
 
 
 
@@ -637,12 +745,84 @@ with main_tab:
                     st.error(f"Kunde inte spara kategoristatistiken: {error}")
 
 
+
         # --------------------------------------------------
         # PLAYER STATISTICS
         # --------------------------------------------------
         st.divider()
         st.subheader("Din statistik")
-        st.info("Statistik och resultatdiagram kommer här.")
+
+        if st.session_state.player:
+            progress = db.get_progress_data(
+                supabase,
+                st.session_state.player["user_id"]
+            )
+
+            if progress["attempts"]:
+                # Individual progress
+                st.subheader("Din utveckling")
+
+                category_names = [
+                    category["name"]
+                    for category in progress["categories"]
+                    if any(
+                        stat["category_id"] == category["category_id"]
+                        for stat in progress["category_stats"]
+                    )
+                ]
+
+                selected_series = st.multiselect(
+                    "Visa serier",
+                    options=["Total", *category_names],
+                    default=["Total"],
+                    max_selections=7,
+                    key="progress_series"
+                )
+
+                palette = get_palette(st.session_state.selected_theme)
+
+                color_scale = get_continuous_scale(st.session_state.selected_theme)
+
+                if selected_series:
+                    chart_data = prepare_progress_data(
+                        progress,
+                        selected_series
+                    )
+
+                    fig = viz.plot_progress(
+                        chart_data,
+                        palette=palette
+                    )
+
+                    st.plotly_chart(
+                        fig,
+                        use_container_width=True
+                    )
+
+                # Category sunburst
+                st.subheader("Rätt och fel per kategori")
+
+                category_data = prepare_category_data(progress)
+
+                if not category_data.empty:
+                    fig = viz.plot_category_sunburst(
+                        category_data,
+                        color_scale = color_scale
+                    )
+
+                    st.plotly_chart(
+                        fig,
+                        use_container_width=True
+                    )
+                else:
+                    st.info("Det finns ännu ingen kategoristatistik.")
+
+            else:
+                st.info("Du har ännu inte genomfört något quiz.")
+
+        else:
+            st.info("Logga in för att se din personliga statistik.")
+
 
 
 #---------------------------------------------------------
@@ -758,7 +938,7 @@ with test_tab:
 
     st.dataframe(
     style_dataframe(df_test, st.session_state.selected_theme),
-    width="stretch",   # istället för use_container_width=True
+    width="stretch",   
     hide_index=True,)
 
     fig = px.bar(
@@ -802,6 +982,16 @@ with statistics_tab:
     # Highscore
 
     st.subheader("Highscore")
+    leaderboard = db.get_leaderboard(supabase)
+
+    if leaderboard:
+        st.dataframe(
+            format_leaderboard(leaderboard),
+            hide_index=True,
+            use_container_width=True)
+        
+    else:
+        st.info("Det finns ännu inga quizresultat.")
 
     # Global statistics
 
@@ -1146,7 +1336,7 @@ with about_tab:
             "gråskala och att data inte förvrängs. Grundpaletten är en "
             "anpassad version av Okabe–Ito som testas mot andra vanliga teman."
         )
-        
+
         st.link_button(
             "Läs visualiseringspolicyn",
             "https://github.com/Hakan-Fridlund/quiz/blob/main/visualization_policy.md",

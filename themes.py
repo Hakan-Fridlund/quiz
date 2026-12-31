@@ -2,6 +2,10 @@
 Theme settings for streamlit app, sets color palette, style and chart settings.
 """
 import streamlit as st
+import plotly.express as px
+from cmap import Colormap
+from cmcrameri import cm
+from matplotlib.colors import to_hex
 
 
 # --------------------------------------------------
@@ -18,6 +22,32 @@ nordic = ["#245B50", "#356B8C", "#788B55", "#A4B5B0", "#8995A3", "#64745F"]
 
 # Autumn – YlOrBr: brun till ljusgul
 autumn = ["#993404", "#D95F0E", "#FE9929", "#FEC44F", "#FEE391", "#FFF7BC"]
+
+batlow = [to_hex(cm.batlow(i / 255)) for i in range(256)]
+batlow_r = [to_hex(cm.batlow_r(i / 255)) for i in range(256)]
+batlow_plotly = Colormap("crameri:batlow").to_plotly()
+batlow_r_plotly = Colormap("crameri:batlow_r").to_plotly()
+
+CONTINUOUS_SCALES = {
+    "Scientific": {
+        "light": batlow_r_plotly,
+        "dark": batlow_plotly
+    },
+    "Nordic": {
+        "light": 'Algae',
+        "dark": 'Algae_r'
+    },
+    "YlOrBr": {
+        "light": px.colors.sequential.YlOrBr,
+        "dark": px.colors.sequential.YlOrBr_r
+    }
+}
+
+
+def get_continuous_scale(theme_name):
+    """Return continuous color scale for selected theme."""
+
+    return CONTINUOUS_SCALES[theme_name][get_mode()]
 
 
 # --------------------------------------------------
