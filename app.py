@@ -762,7 +762,7 @@ with main_tab:
 
             if progress["attempts"]:
                 # Individual progress
-                st.markdown("##### Utveckling")
+                st.markdown("##### Utveckling över tid")
 
                 category_names = [
                     category["name"]

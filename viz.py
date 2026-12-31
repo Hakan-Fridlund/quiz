@@ -9,6 +9,9 @@ batlow_r = [to_hex(cm.batlow_r(i / 255)) for i in range(256)]
 batlow_plotly = Colormap("crameri:batlow").to_plotly()
 batlow_r_plotly = Colormap("crameri:batlow_r").to_plotly()
 
+MARKERS = ["circle", "square",  "diamond", "star", 
+           "x", "cross", "triangle-down", "triangle-up"]
+
 
 def plot_progress(data, palette, height=400):
     """Plot daily quiz accuracy over time."""
@@ -19,6 +22,8 @@ def plot_progress(data, palette, height=400):
         y="accuracy",
         color="series",
         markers=True,
+        symbol="series",
+        symbol_sequence=MARKERS,
         color_discrete_sequence=palette,
         labels={
             "date": "Datum",
@@ -27,7 +32,7 @@ def plot_progress(data, palette, height=400):
         }
     )
 
-    
+    fig.update_traces(marker_size=8)
     fig.update_layout(
         height=height,
         yaxis={
