@@ -71,9 +71,10 @@ def plot_category_sunburst(data, color_scale, height=400):
             "count": "Antal svar",
             "percentage": "Andel svar"})
 
-    fig.update_coloraxes(colorbar_title="Andel svar", colorbar_ticksuffix="%")
+    # fig.update_coloraxes(colorbar_title="Andel svar", colorbar_ticksuffix="%")
 
     fig.update_layout(height=height, margin=dict(t=10, l=10, r=10, b=10))
+    fig.update_coloraxes(colorbar=dict(title=None, tickvals=[], ticks=""))
 
     fig.update_traces(textinfo="label+percent parent",
         hovertemplate=(
@@ -159,8 +160,7 @@ def plot_activity_heatmap(data, color_scale, height=300, weeks=16):
             "Dag: %{y}<br>"
             "Antal quiz: %{customdata[1]}"
             "<extra></extra>"
-        )
-    ))
+        )))
 
     fig.update_layout(height=height, margin=dict(l=45, r=75, t=15, b=55), xaxis=dict(title="Vecka",
             type="category", categoryorder="array", categoryarray=x_values, tickmode="array",
@@ -177,78 +177,37 @@ def plot_category_average(data, palette, height=400):
 
     chart_data = data.copy()
 
-    chart_data["total_answers"] = (
-        chart_data["correct_answers"] +
-        chart_data["wrong_answers"]
-    )
+    chart_data["total_answers"] = (chart_data["correct_answers"] + chart_data["wrong_answers"])
 
     chart_data = chart_data[chart_data["total_answers"] > 0].copy()
 
     if chart_data.empty:
         return go.Figure()
 
-    chart_data["percentage"] = (
-        chart_data["correct_answers"] /
-        chart_data["total_answers"] * 100
-    )
+    chart_data["percentage"] = (chart_data["correct_answers"] / chart_data["total_answers"] * 100)
 
-    chart_data = chart_data.sort_values(
-        "percentage",
-        ascending=True
-    )
+    chart_data = chart_data.sort_values("percentage",ascending=True)
 
-    chart_data["result_level"] = pd.cut(
-        chart_data["percentage"],
-        bins=[0, 25, 50, 75, 100.0001],
-        labels=["0–25 %", "25–50 %", "50–75 %", "75–100 %"],
-        right=False
-    )
+    chart_data["result_level"] = pd.cut(chart_data["percentage"], bins=[0, 25, 50, 75, 100.0001],
+        labels=["0–25 %", "25–50 %", "50–75 %", "75–100 %"], right=False)
 
     colors = dict(zip(["0–25 %", "25–50 %", "50–75 %", "75–100 %"],palette[:4]))
 
-    fig = px.bar(
-        chart_data,
-        x="percentage",
-        y="name",
-        orientation="h",
-        color="result_level",
-        color_discrete_map=colors,
-        custom_data=["correct_answers", "wrong_answers", "total_answers"],
-        labels={
-            "percentage": "Träffsäkerhet",
-            "name": "Kategori",
-            "result_level": "Resultat"
-        }
-    )
+    fig = px.bar(chart_data, x="percentage", y="name", orientation="h", color="result_level",
+        color_discrete_map=colors, custom_data=["correct_answers", "wrong_answers", "total_answers"],
+        labels={"percentage": "Träffsäkerhet", "name": "Kategori", "result_level": "Resultat"})
 
-    fig.update_layout(
-        height=height,
-        margin=dict(t=10, l=10, r=15, b=35),
-        xaxis=dict(
-            title="Träffsäkerhet",
-            range=[0, 100],
-            ticksuffix="%",
-            dtick=25
-        ),
-        yaxis=dict(
-            title=None,
-            automargin=True
-        ),
-        showlegend=False
-    )
+    fig.update_layout(height=height, margin=dict(t=10, l=10, r=15, b=35),
+        xaxis=dict(title="Träffsäkerhet", range=[0, 100], ticksuffix="%", dtick=25),
+        yaxis=dict(title=None,automargin=True),showlegend=False)
 
-    fig.update_traces(
-        texttemplate="%{x:.1f}%",
-        textposition="outside",
-        cliponaxis=False,
+    fig.update_traces(texttemplate="%{x:.1f}%", textposition="outside", cliponaxis=False,
         hovertemplate=(
             "<b>%{y}</b><br>"
             "Träffsäkerhet: %{x:.1f}%<br>"
             "Rätt: %{customdata[0]}<br>"
             "Fel: %{customdata[1]}<br>"
             "Besvarade frågor: %{customdata[2]}"
-            "<extra></extra>"
-        )
-    )
+            "<extra></extra>"))
 
     return fig

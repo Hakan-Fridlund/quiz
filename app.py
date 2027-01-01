@@ -70,13 +70,8 @@ def build_category_stats(user_id, attempt_id, answers):
         category_id = answer["category_id"]
 
         if category_id not in stats:
-            stats[category_id] = {
-                "attempt_id": attempt_id,
-                "user_id": user_id,
-                "category_id": category_id,
-                "correct_answers": 0,
-                "wrong_answers": 0
-            }
+            stats[category_id] = {"attempt_id": attempt_id, "user_id": user_id,
+                "category_id": category_id, "correct_answers": 0, "wrong_answers": 0}
 
         if answer["correct"]:
             stats[category_id]["correct_answers"] += 1
@@ -101,15 +96,11 @@ def format_leaderboard(data):
         elif position == 3:
             position = "🥉"
 
-        rows.append({
-            "Position": position,
-            "Namn": player["username"],
+        rows.append({"Position": position, "Namn": player["username"],
             "Bästa omgång": (
                 f'{player["best_score"]}/'
                 f'{player["best_total_questions"]}'
-            ),
-            "Totalpoäng": player["total_score"]
-        })
+            ),"Totalpoäng": player["total_score"]})
 
     return pd.DataFrame(rows)
 
@@ -122,20 +113,10 @@ def prepare_progress_data(progress_data, selected_series):
     if attempts.empty:
         return pd.DataFrame(columns=["date", "series", "accuracy"])
 
-    attempts["date"] = (
-        pd.to_datetime(attempts["completed_at"], utc=True)
-        .dt.tz_convert("Europe/Stockholm")
-        .dt.date
-    )
+    attempts["date"] = (pd.to_datetime(attempts["completed_at"], utc=True).dt.tz_convert("Europe/Stockholm").dt.date)
 
-    total = (
-        attempts.groupby("date")
-        .agg(
-            correct=("score", "sum"),
-            answered=("total_questions", "sum")
-        )
-        .reset_index()
-    )
+    total = (attempts.groupby("date")
+        .agg(correct=("score", "sum"), answered=("total_questions", "sum")).reset_index())
 
     total["accuracy"] = total["correct"] / total["answered"] * 100
     total["series"] = "Total"
@@ -147,25 +128,11 @@ def prepare_progress_data(progress_data, selected_series):
         categories = pd.DataFrame(progress_data["categories"])
 
         stats = stats.merge(categories, on="category_id")
-        stats = stats.merge(
-            attempts[["attempt_id", "date"]],
-            on="attempt_id"
-        )
+        stats = stats.merge(attempts[["attempt_id", "date"]], on="attempt_id")
 
-        category_data = (
-            stats.groupby(["date", "name"])
-            .agg(
-                correct=("correct_answers", "sum"),
-                wrong=("wrong_answers", "sum")
-            )
-            .reset_index()
-        )
+        category_data = (stats.groupby(["date", "name"]) .agg(correct=("correct_answers", "sum"), wrong=("wrong_answers", "sum")).reset_index())
 
-        category_data["accuracy"] = (
-            category_data["correct"]
-            / (category_data["correct"] + category_data["wrong"])
-            * 100
-        )
+        category_data["accuracy"] = (category_data["correct"] / (category_data["correct"] + category_data["wrong"]) * 100)
 
         category_data = category_data.rename(columns={"name": "series"})
         results.append(category_data[["date", "series", "accuracy"]])
@@ -182,17 +149,11 @@ def prepare_category_data(progress_data):
     categories = pd.DataFrame(progress_data["categories"])
 
     if stats.empty:
-        return pd.DataFrame(
-            columns=["name", "correct_answers", "wrong_answers"]
-        )
+        return pd.DataFrame(columns=["name", "correct_answers", "wrong_answers"])
 
     stats = stats.merge(categories, on="category_id")
 
-    return (
-        stats.groupby("name", as_index=False)
-        [["correct_answers", "wrong_answers"]]
-        .sum()
-    )
+    return (stats.groupby("name", as_index=False)[["correct_answers", "wrong_answers"]].sum())
 
 
 def prepare_activity_data(progress_data):
@@ -201,27 +162,15 @@ def prepare_activity_data(progress_data):
     if attempts.empty:
         return pd.DataFrame(columns=["date", "games"])
 
-    attempts["completed_at"] = (
-        pd.to_datetime(attempts["completed_at"], utc=True)
-        .dt.tz_convert("Europe/Stockholm")
-    )
+    attempts["completed_at"] = (pd.to_datetime(attempts["completed_at"], utc=True).dt.tz_convert("Europe/Stockholm"))
 
-    daily = attempts.groupby(
-        attempts["completed_at"].dt.date
-    ).size()
+    daily = attempts.groupby(attempts["completed_at"].dt.date).size()
 
-    dates = pd.date_range(
-        daily.index.min(),
-        daily.index.max(),
-        freq="D"
-    )
+    dates = pd.date_range(daily.index.min(), daily.index.max(), freq="D")
 
     games = pd.Series(dates.date).map(daily).fillna(0).astype(int)
 
-    return pd.DataFrame({
-        "date": dates,
-        "games": games
-    })
+    return pd.DataFrame({"date": dates, "games": games})
 
 
 
@@ -520,15 +469,9 @@ with main_tab:
         st.subheader("Spelarprofil")
 
         with st.form("player_form"):
-            username = st.text_input(
-                "Ange ditt namn",
-                placeholder="Ditt namn..."
-            )
+            username = st.text_input("Ange ditt namn", placeholder="Ditt namn...")
 
-            submitted = st.form_submit_button(
-                "Fortsätt",
-                type="primary"
-            )
+            submitted = st.form_submit_button("Fortsätt", type="primary")
 
         if submitted:
 
@@ -579,12 +522,8 @@ with main_tab:
             st.warning("Det finns inga kategorier ännu.")
 
         else:
-            selected_categories = st.multiselect(
-                "Välj kategorier",
-                options=category_names,
-                default=category_names,
-                key="quiz_categories"
-            )
+            selected_categories = st.multiselect("Välj kategorier", options=category_names,
+                default=category_names, key="quiz_categories")
 
             selected_category_ids = [
                 category_lookup[name]
@@ -607,29 +546,15 @@ with main_tab:
                 st.info("Kategorin har endast en fråga.")
 
             else:
-                number_of_questions = st.slider(
-                    "Antal frågor",
-                    min_value=1,
-                    max_value=max_questions,
-                    value=min(10, max_questions),
-                    key="quiz_number_of_questions"
-                )
+                number_of_questions = st.slider("Antal frågor", min_value=1, max_value=max_questions,
+                    value=min(10, max_questions), key="quiz_number_of_questions")
 
             if available_questions:
-                st.caption(
-                    f"{len(available_questions)} frågor tillgängliga "
-                    f"i {len(selected_categories)} valda kategorier."
-                )
+                st.caption(f"{len(available_questions)} frågor tillgängliga "
+                    f"i {len(selected_categories)} valda kategorier.")
 
-                if st.button(
-                    "Starta quiz",
-                    type="primary",
-                    use_container_width=True
-                ):
-                    st.session_state.quiz_questions = random.sample(
-                        available_questions,
-                        number_of_questions
-                    )
+                if st.button("Starta quiz", type="primary", use_container_width=True):
+                    st.session_state.quiz_questions = random.sample(available_questions, number_of_questions)
                     st.session_state.quiz_attempt_id = None
                     st.session_state.quiz_category_stats_saved = False
                     st.session_state.quiz_index = 0
@@ -655,34 +580,20 @@ with main_tab:
 
             st.divider()
 
-            st.subheader(
-                f"Fråga {question_index + 1} av {total_questions}"
-            )
+            st.subheader(f"Fråga {question_index + 1} av {total_questions}")
 
             progress = len(st.session_state.quiz_answers) / total_questions
 
-            st.progress(
-                progress,
-                text=f"{len(st.session_state.quiz_answers)} av {total_questions} besvarade"
-            )
+            st.progress(progress, text=f"{len(st.session_state.quiz_answers)} av {total_questions} besvarade")
 
             st.markdown(f"### {question['question_text']}")
 
             with st.form(f"question_form_{question_index}"):
 
-                selected_answer = st.radio(
-                    "Välj ditt svar",
-                    options=question["options"],
-                    index=None,
-                    key=f"quiz_answer_{question_index}",
-                    label_visibility="collapsed"
-                )
+                selected_answer = st.radio("Välj ditt svar", options=question["options"],
+                    index=None, key=f"quiz_answer_{question_index}", label_visibility="collapsed")
 
-                submitted = st.form_submit_button(
-                    "Bekräfta svar",
-                    type="primary",
-                    use_container_width=True
-                )
+                submitted = st.form_submit_button("Bekräfta svar", type="primary", use_container_width=True)
 
             if submitted:
 
@@ -690,9 +601,7 @@ with main_tab:
                     st.warning("Välj ett svar innan du fortsätter.")
 
                 else:
-                    correct = (
-                        selected_answer == question["correct_answer"]
-                    )
+                    correct = (selected_answer == question["correct_answer"])
 
                     st.session_state.quiz_answers.append({
                         "question_id": question["question_id"],
@@ -726,25 +635,16 @@ with main_tab:
             # Save the quiz attempt once
             if st.session_state.quiz_attempt_id is None:
 
-                category_ids = {
-                    question["category_id"]
-                    for question in st.session_state.quiz_questions
-                }
+                category_ids = {question["category_id"] for question in st.session_state.quiz_questions}
 
-                category_id = (
-                    next(iter(category_ids))
+                category_id = (next(iter(category_ids))
                     if len(category_ids) == 1
-                    else None
-                )
+                    else None)
 
                 try:
                     attempt_id = db.save_quiz_attempt(
-                        supabase,
-                        st.session_state.player["user_id"],
-                        score,
-                        total,
-                        category_id
-                    )
+                        supabase, st.session_state.player["user_id"],
+                        score, total, category_id)
 
                     st.session_state.quiz_attempt_id = attempt_id
 
@@ -760,9 +660,7 @@ with main_tab:
                 try:
                     stats = build_category_stats(
                         st.session_state.player["user_id"],
-                        st.session_state.quiz_attempt_id,
-                        answers
-                    )
+                        st.session_state.quiz_attempt_id,answers)
 
                     db.save_category_stats(supabase, stats)
 
@@ -809,31 +707,15 @@ with main_tab:
                     with st.container(border=True):
                         st.markdown("##### Utveckling över tid")
 
-                        selected_series = st.multiselect(
-                            "Serier",
-                            options=["Total", *category_names],
-                            default=["Total"],
-                            max_selections=7,
-                            key="progress_series",
-                            width="stretch"
-                        )
+                        selected_series = st.multiselect("Serier",options=["Total", *category_names],default=["Total"],
+                                    max_selections=8,key="progress_series",width="stretch",wrap=False,)
 
                         if selected_series:
-                            chart_data = prepare_progress_data(
-                                progress,
-                                selected_series
-                            )
+                            chart_data = prepare_progress_data(progress, selected_series)
 
-                            fig = viz.plot_progress(
-                                chart_data,
-                                palette=palette,
-                                height=316
-                            )
+                            fig = viz.plot_progress(chart_data, palette=palette, height=316)
 
-                            st.plotly_chart(
-                                fig,
-                                use_container_width=True
-                            )
+                            st.plotly_chart(fig, use_container_width=True)
 
                 # Category sunburst
                 with col2:
@@ -843,15 +725,9 @@ with main_tab:
                         category_data = prepare_category_data(progress)
 
                         if not category_data.empty:
-                            fig = viz.plot_category_sunburst(
-                                category_data,
-                                color_scale=color_scale
-                            )
+                            fig = viz.plot_category_sunburst(category_data, color_scale=color_scale)
 
-                            st.plotly_chart(
-                                fig,
-                                use_container_width=True
-                            )
+                            st.plotly_chart(fig, use_container_width=True)
                         else:
                             st.info("Det finns ännu ingen kategoristatistik.")
 
@@ -862,16 +738,9 @@ with main_tab:
 
                         activity_data = prepare_activity_data(progress)
 
-                        fig = viz.plot_activity_heatmap(
-                            activity_data,
-                            color_scale=color_scale,
-                            height=400
-                        )
+                        fig = viz.plot_activity_heatmap(activity_data, color_scale=color_scale, height=400)
 
-                        st.plotly_chart(
-                            fig,
-                            use_container_width=True
-                        )
+                        st.plotly_chart(fig, use_container_width=True)
 
                 # Category average chart
                 with col2:
@@ -898,66 +767,28 @@ with test_tab:
     st.header('Dummy-knappar i test/demosyfte')
     st.write("Streamlit version:", st.__version__)
 
-    st.button(
-        "Tryck här",
-        type="primary",
-        size="large",
-        width="stretch",
-    )
+    st.button("Tryck här", type="primary", size="large", width="stretch",)
 
-    st.text_area(
-        "Skriv här",
-        height=180,
-        placeholder="Skriv ditt svar här...",
-        key="test_answer",
-        label_visibility="visible",
-    )
+    st.text_area("Skriv här", height=180, placeholder="Skriv ditt svar här...",
+                 key="test_answer", label_visibility="visible",)
 
-    df_test = pd.DataFrame({
-        "Kategori": ["A", "B", "C", "D", "E", "F"],
-        "Värde": [10, 20, 15, 25, 18, 30],
-    })
+    df_test = pd.DataFrame({"Kategori": ["A", "B", "C", "D", "E", "F"],"Värde": [10, 20, 15, 25, 18, 30],})
 
-    st.subheader("Tema komponent-tester")
 
     col1, col2 = st.columns(2)
 
     with col1:
-        st.selectbox(
-            "Selectbox",
-            ["Scientific", "Nordic", "YlOrBr"],
-            key="test_selectbox",
-        )
+        st.selectbox("Selectbox", ["Scientific", "Nordic", "YlOrBr"], key="test_selectbox",)
 
-        st.radio(
-            "Radio buttons",
-            ["Option 1", "Option 2", "Option 3"],
-            key="test_radio",
-        )
+        st.radio("Radio buttons", ["Option 1", "Option 2", "Option 3"], key="test_radio",)
 
-        st.text_area(
-            "Text area",
-            "Testing the selected theme.",
-            key="test_text_area",
-        )
+        st.text_area("Text area", "Testing the selected theme.", key="test_text_area",)
 
-        st.slider(
-            "Slider",
-            min_value=0,
-            max_value=100,
-            value=50,
-            key="test_slider",
-        )
+        st.slider("Slider", min_value=0, max_value=100, value=50, key="test_slider",)
 
-        st.checkbox(
-            "Checkbox",
-            key="test_checkbox",
-        )
+        st.checkbox("Checkbox", key="test_checkbox",)
 
-        st.toggle(
-            "Toggle",
-            key="test_toggle",
-        )
+        st.toggle("Toggle", key="test_toggle",)
 
     with col2:
         with st.expander("Expander test"):
@@ -967,25 +798,11 @@ with test_tab:
             st.markdown("**Bordered container test**")
             st.write("Testing the card background, border and radius.")
 
-        st.multiselect(
-            "Multiselect",
-            ["Scientific", "Nordic", "YlOrBr"],
-            default=["Scientific"],
-            key="test_multiselect",
-        )
+        st.multiselect("Multiselect", ["Scientific", "Nordic", "YlOrBr"], default=["Scientific"], key="test_multiselect",)
 
-        st.number_input(
-            "Number input",
-            min_value=0,
-            max_value=100,
-            value=25,
-            key="test_number",
-        )
+        st.number_input("Number input", min_value=0, max_value=100, value=25, key="test_number",)
 
-        st.date_input(
-            "Date input",
-            key="test_date",
-        )
+        st.date_input("Date input", key="test_date",)
 
     tab1, tab2, tab3 = st.tabs(["Tab 1", "Tab 2", "Tab 3"])
 
@@ -1005,34 +822,15 @@ with test_tab:
     width="stretch",   
     hide_index=True,)
 
-    fig = px.bar(
-        df_test,
-        x="Kategori",
-        y="Värde",
-        color="Kategori",
-        color_discrete_sequence=palette,
-        title="Testdiagram",
-    )
+    fig = px.bar(df_test, x="Kategori", y="Värde", color="Kategori", color_discrete_sequence=palette,title="Testdiagram",)
 
     chart_theme = get_chart_theme(st.session_state.selected_theme)
 
-    fig.update_layout(
-        colorway=chart_theme["colorway"],
-        plot_bgcolor=chart_theme["plot_bgcolor"],
-        paper_bgcolor=chart_theme["paper_bgcolor"],
-        font=dict(
-            family=chart_theme["font_family"],
-            color=chart_theme["font_color"],
-        ),
-        xaxis=dict(
-            gridcolor=chart_theme["grid_color"],
-            linecolor=chart_theme["axis_color"],
-        ),
-        yaxis=dict(
-            gridcolor=chart_theme["grid_color"],
-            linecolor=chart_theme["axis_color"],
-        ),
-    )
+    fig.update_layout(colorway=chart_theme["colorway"], plot_bgcolor=chart_theme["plot_bgcolor"],
+        paper_bgcolor=chart_theme["paper_bgcolor"], font=dict(family=chart_theme["font_family"],
+        color=chart_theme["font_color"],),
+        xaxis=dict(gridcolor=chart_theme["grid_color"], linecolor=chart_theme["axis_color"],),
+        yaxis=dict(gridcolor=chart_theme["grid_color"], linecolor=chart_theme["axis_color"],),)
 
     st.plotly_chart(fig, width="stretch", theme=None)
 
@@ -1100,15 +898,9 @@ with admin_tab:
             questions = db.get_questions(supabase)
             categories = db.get_categories(supabase)
 
-            category_lookup = {
-                category["category_id"]: category["name"]
-                for category in categories
-            }
+            category_lookup = {category["category_id"]: category["name"] for category in categories}
 
-            category_id_lookup = {
-                category["name"]: category["category_id"]
-                for category in categories
-            }
+            category_id_lookup = {category["name"]: category["category_id"] for category in categories}
 
             category_names = list(category_id_lookup.keys())
 
@@ -1123,10 +915,7 @@ with admin_tab:
 
             else:
                 with st.form("add_question_form"):
-                    new_category = st.selectbox(
-                        "Kategori",
-                        options=category_names
-                        )
+                    new_category = st.selectbox("Kategori",options=category_names)
 
                     new_question = st.text_input("Fråga").strip()
 
@@ -1140,10 +929,7 @@ with admin_tab:
                         new_answer_c = st.text_input("Svar C").strip()
                         new_answer_d = st.text_input("Svar D").strip()
 
-                    new_correct_answer = st.selectbox(
-                        "Rätt svar",
-                        options=["A", "B", "C", "D"]
-                    )
+                    new_correct_answer = st.selectbox("Rätt svar", options=["A", "B", "C", "D"])
 
                     add_submitted = st.form_submit_button("Lägg till fråga")
 
