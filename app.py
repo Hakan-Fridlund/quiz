@@ -630,7 +630,7 @@ with main_tab:
             total = len(st.session_state.quiz_questions)
             answers = st.session_state.quiz_answers
 
-            st.write(f"Resultat: {score} av {total} rätt.")
+            st.subheader(f"Resultat: {score} av {total} rätt.")
 
             # Save the quiz attempt once
             if st.session_state.quiz_attempt_id is None:
