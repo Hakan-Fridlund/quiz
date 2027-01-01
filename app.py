@@ -878,15 +878,9 @@ with main_tab:
                     with st.container(border=True):
                         st.markdown("##### Genomsnittligt resultat per kategori")
 
-                        fig = viz.plot_category_average(
-                            category_data,
-                            height=400
-                        )
+                        fig = viz.plot_category_average(category_data, palette=palette,height=400)
 
-                        st.plotly_chart(
-                            fig,
-                            use_container_width=True
-                        )
+                        st.plotly_chart(fig,use_container_width=True)
 
             else:
                 st.info("Du har ännu inte genomfört något quiz.")
