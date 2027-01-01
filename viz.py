@@ -1,8 +1,11 @@
+import calendar
+
 import plotly.express as px
 import pandas as pd
 from cmcrameri import cm
 from cmap import Colormap
 from matplotlib.colors import to_hex
+import plotly.graph_objects as go
 
 batlow = [to_hex(cm.batlow(i / 255)) for i in range(256)]
 batlow_r = [to_hex(cm.batlow_r(i / 255)) for i in range(256)]
@@ -107,6 +110,181 @@ def plot_category_sunburst(data, color_scale, height=400):
             "<b>%{label}</b><br>"
             "Andel: %{percentParent:.1%}<br>"
             "Antal svar: %{value}<extra></extra>"
+        )
+    )
+
+    return fig
+
+
+
+def plot_activity_heatmap(data, color_scale, height=300, weeks=16):
+    """Calendar heatmap showing daily quiz activity."""
+
+    activity = pd.DataFrame({"date": pd.to_datetime(data["date"]).dt.normalize(),
+        "games": pd.to_numeric(data["games"], errors="coerce").fillna(0)})
+
+    activity = activity.dropna(subset=["date"])
+    activity = activity.groupby("date", as_index=False)["games"].sum()
+
+    if activity.empty:
+        return go.Figure()
+
+    # Set calendar range ending at the current week
+    today = pd.Timestamp.today().normalize()
+    latest_date = max(today, activity["date"].max())
+
+    current_monday = (latest_date - pd.Timedelta(days=latest_date.weekday()))
+    start_date = current_monday - pd.Timedelta(weeks=weeks - 1)
+    all_dates = pd.date_range(start=start_date, periods=weeks * 7, freq="D")
+
+    # Fill missing dates with zero activity
+    calendar = pd.DataFrame({"date": all_dates})
+
+    calendar = calendar.merge(activity, on="date", how="left")
+    calendar["games"] = calendar["games"].fillna(0).astype(int)
+
+    iso = calendar["date"].dt.isocalendar()
+    calendar["weekday"] = calendar["date"].dt.weekday
+    calendar["week_start"] = (calendar["date"] -pd.to_timedelta(calendar["weekday"], unit="D"))
+
+    calendar["iso_year"] = iso.year
+    calendar["iso_week"] = iso.week
+    week_keys = calendar["week_start"].drop_duplicates().tolist()
+
+    x_values = [week.strftime("%Y-%m-%d") for week in week_keys]
+    weeks_data = calendar[["week_start", "iso_year", "iso_week"]].drop_duplicates()
+
+    week_labels = [
+        (
+            f"v. {int(row.iso_week):02d}<br>{int(row.iso_year)}"
+            if int(row.iso_week) == 1
+            else f"v. {int(row.iso_week):02d}"
+        )
+        for row in weeks_data.itertuples()
+    ]
+
+    pivot = calendar.pivot(index="weekday", columns="week_start", values="games").reindex(index=range(7), columns=week_keys)
+    date_pivot = calendar.pivot(index="weekday", columns="week_start", values="date").reindex(index=range(7),columns=week_keys)
+    customdata = []
+
+    for row in range(7):
+        row_data = []
+
+        for col in range(weeks):
+            date = date_pivot.iloc[row, col]
+            games = pivot.iloc[row, col]
+
+            row_data.append([
+                date.strftime("%Y-%m-%d"),
+                int(games)
+            ])
+
+        customdata.append(row_data)
+
+    tick_indices = list(range(0, weeks, 2))
+
+    fig = go.Figure(go.Heatmap(z=pivot.values, x=x_values, y=["Mån", "Tis", "Ons", "Tor", "Fre", "Lör", "Sön"],
+        colorscale=color_scale, zmin=0, zmax=5, xgap=3, ygap=3, customdata=customdata,
+        colorbar=dict(title=dict(text="Antal quiz"), tickmode="array", tickvals=[0, 1, 2, 3, 4, 5], len=0.6, thickness=12),
+        hovertemplate=(
+            "Datum: %{customdata[0]}<br>"
+            "Dag: %{y}<br>"
+            "Antal quiz: %{customdata[1]}"
+            "<extra></extra>"
+        )
+    ))
+
+    fig.update_layout(height=height, margin=dict(l=45, r=75, t=15, b=55), xaxis=dict(title="Vecka",
+            type="category", categoryorder="array", categoryarray=x_values, tickmode="array",
+            tickvals=[x_values[i] for i in tick_indices], ticktext=[week_labels[i] for i in tick_indices],
+            tickangle=0, tickfont=dict(size=10)),
+    yaxis=dict(title=None, tickmode="array", tickvals=list(range(7)), ticktext=["Mån", "Tis", "Ons", "Tor", "Fre", "Lör", "Sön"],
+        autorange="reversed", tickfont=dict(size=11), domain=[0.0, 0.85], scaleanchor="x", scaleratio=1))
+
+    return fig
+
+
+def plot_category_average(data, height=400):
+    """Horizontal bar chart showing average accuracy by category."""
+
+    chart_data = data.copy()
+
+    chart_data["total_answers"] = (
+        chart_data["correct_answers"] +
+        chart_data["wrong_answers"]
+    )
+
+    chart_data = chart_data[chart_data["total_answers"] > 0].copy()
+
+    if chart_data.empty:
+        return go.Figure()
+
+    chart_data["percentage"] = (
+        chart_data["correct_answers"] /
+        chart_data["total_answers"] * 100
+    )
+
+    chart_data = chart_data.sort_values(
+        "percentage",
+        ascending=True
+    )
+
+    chart_data["result_level"] = pd.cut(
+        chart_data["percentage"],
+        bins=[0, 25, 50, 75, 100.0001],
+        labels=["0–25 %", "25–50 %", "50–75 %", "75–100 %"],
+        right=False
+    )
+
+    colors = {
+        "0–25 %": "#009E73",
+        "25–50 %": "#E69F00",
+        "50–75 %": "#0072B2",
+        "75–100 %": "#CC79A7"
+    }
+
+    fig = px.bar(
+        chart_data,
+        x="percentage",
+        y="name",
+        orientation="h",
+        color="result_level",
+        color_discrete_map=colors,
+        custom_data=["correct_answers", "wrong_answers", "total_answers"],
+        labels={
+            "percentage": "Träffsäkerhet",
+            "name": "Kategori",
+            "result_level": "Resultat"
+        }
+    )
+
+    fig.update_layout(
+        height=height,
+        margin=dict(t=10, l=10, r=15, b=35),
+        xaxis=dict(
+            title="Träffsäkerhet",
+            range=[0, 100],
+            ticksuffix="%",
+            dtick=25
+        ),
+        yaxis=dict(
+            title=None,
+            automargin=True
+        ),
+        showlegend=False
+    )
+
+    fig.update_traces(
+        texttemplate="%{x:.1f}%",
+        textposition="outside",
+        cliponaxis=False,
+        hovertemplate=(
+            "<b>%{y}</b><br>"
+            "Träffsäkerhet: %{x:.1f}%<br>"
+            "Rätt: %{customdata[0]}<br>"
+            "Fel: %{customdata[1]}<br>"
+            "Besvarade frågor: %{customdata[2]}"
+            "<extra></extra>"
         )
     )
 

@@ -195,6 +195,34 @@ def prepare_category_data(progress_data):
     )
 
 
+def prepare_activity_data(progress_data):
+    attempts = pd.DataFrame(progress_data["attempts"])
+
+    if attempts.empty:
+        return pd.DataFrame(columns=["date", "games"])
+
+    attempts["completed_at"] = (
+        pd.to_datetime(attempts["completed_at"], utc=True)
+        .dt.tz_convert("Europe/Stockholm")
+    )
+
+    daily = attempts.groupby(
+        attempts["completed_at"].dt.date
+    ).size()
+
+    dates = pd.date_range(
+        daily.index.min(),
+        daily.index.max(),
+        freq="D"
+    )
+
+    games = pd.Series(dates.date).map(daily).fillna(0).astype(int)
+
+    return pd.DataFrame({
+        "date": dates,
+        "games": games
+    })
+
 
 
 
@@ -746,6 +774,7 @@ with main_tab:
 
 
 
+
         # --------------------------------------------------
         # PLAYER STATISTICS
         # --------------------------------------------------
@@ -761,9 +790,6 @@ with main_tab:
             )
 
             if progress["attempts"]:
-                # Individual progress
-                st.markdown("##### Utveckling över tid")
-
                 category_names = [
                     category["name"]
                     for category in progress["categories"]
@@ -773,58 +799,100 @@ with main_tab:
                     )
                 ]
 
-                selected_series = st.multiselect(
-                    "Visa serier",
-                    options=["Total", *category_names],
-                    default=["Total"],
-                    max_selections=7,
-                    key="progress_series"
-                )
-
                 palette = get_palette(st.session_state.selected_theme)
-
                 color_scale = get_continuous_scale(st.session_state.selected_theme)
 
-                if selected_series:
-                    chart_data = prepare_progress_data(
-                        progress,
-                        selected_series
-                    )
+                col1, col2 = st.columns(2)
 
-                    fig = viz.plot_progress(
-                        chart_data,
-                        palette=palette
-                    )
+                # Progress chart
+                with col1:
+                    with st.container(border=True):
+                        st.markdown("##### Utveckling över tid")
 
-                    st.plotly_chart(
-                        fig,
-                        use_container_width=True
-                    )
+                        selected_series = st.multiselect(
+                            "Serier",
+                            options=["Total", *category_names],
+                            default=["Total"],
+                            max_selections=7,
+                            key="progress_series",
+                            width="stretch"
+                        )
+
+                        if selected_series:
+                            chart_data = prepare_progress_data(
+                                progress,
+                                selected_series
+                            )
+
+                            fig = viz.plot_progress(
+                                chart_data,
+                                palette=palette,
+                                height=316
+                            )
+
+                            st.plotly_chart(
+                                fig,
+                                use_container_width=True
+                            )
 
                 # Category sunburst
-                st.markdown("##### Andel rätt")
+                with col2:
+                    with st.container(border=True):
+                        st.markdown("##### Andel rätt")
 
-                category_data = prepare_category_data(progress)
+                        category_data = prepare_category_data(progress)
 
-                if not category_data.empty:
-                    fig = viz.plot_category_sunburst(
-                        category_data,
-                        color_scale = color_scale
-                    )
+                        if not category_data.empty:
+                            fig = viz.plot_category_sunburst(
+                                category_data,
+                                color_scale=color_scale
+                            )
 
-                    st.plotly_chart(
-                        fig,
-                        use_container_width=True
-                    )
-                else:
-                    st.info("Det finns ännu ingen kategoristatistik.")
+                            st.plotly_chart(
+                                fig,
+                                use_container_width=True
+                            )
+                        else:
+                            st.info("Det finns ännu ingen kategoristatistik.")
+
+                # Activity heatmap
+                with col1:
+                    with st.container(border=True):
+                        st.markdown("##### Quizaktivitet")
+
+                        activity_data = prepare_activity_data(progress)
+
+                        fig = viz.plot_activity_heatmap(
+                            activity_data,
+                            color_scale=color_scale,
+                            height=400
+                        )
+
+                        st.plotly_chart(
+                            fig,
+                            use_container_width=True
+                        )
+
+                # Category average chart
+                with col2:
+                    with st.container(border=True):
+                        st.markdown("##### Genomsnittligt resultat per kategori")
+
+                        fig = viz.plot_category_average(
+                            category_data,
+                            height=400
+                        )
+
+                        st.plotly_chart(
+                            fig,
+                            use_container_width=True
+                        )
 
             else:
                 st.info("Du har ännu inte genomfört något quiz.")
 
         else:
             st.info("Logga in för att se din personliga statistik.")
-
 
 
 #---------------------------------------------------------
