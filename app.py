@@ -708,7 +708,7 @@ with main_tab:
                         st.markdown("##### Utveckling över tid")
 
                         selected_series = st.multiselect("Serier",options=["Total", *category_names],default=["Total"],
-                                    max_selections=8,key="progress_series",width="stretch",wrap=False,)
+                                    max_selections=6,key="progress_series",width="stretch",wrap=False,)
 
                         if selected_series:
                             chart_data = prepare_progress_data(progress, selected_series)
