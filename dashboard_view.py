@@ -175,16 +175,16 @@ def render_dashboard(global_data, palette, theme_settings):
 
     # Dashboard components
     layout = [
-        dashboard.Item("players", 0, 0, 1, 1),
-        dashboard.Item("quizzes", 5, 0, 2, 1),
-        dashboard.Item("accuracy", 7, 0, 2, 1),
-        dashboard.Item("easiest", 1, 0, 2, 1),
-        dashboard.Item("hardest", 3, 0, 2, 1),
+        dashboard.Item("players", 0, 0, 2, 1),
+        dashboard.Item("quizzes", 6, 0, 2, 1),
+        dashboard.Item("accuracy", 8, 0, 2, 1),
+        dashboard.Item("easiest", 2, 0, 2, 1),
+        dashboard.Item("hardest", 4, 0, 2, 1),
         dashboard.Item("questions", 0, 1, 6, 3),
     ]
 
     with elements("kpi_dashboard"):
-        with dashboard.Grid(layout, draggableHandle=".drag"):
+        with dashboard.Grid(layout, draggableHandle=".drag", draggableCancel=".no-drag"):
             render_kpi_card("players", "Spelare", dashboard_data["total_players"],
                 "Registrerade spelare", theme_settings,)
 
@@ -200,8 +200,4 @@ def render_dashboard(global_data, palette, theme_settings):
             render_kpi_card( "hardest", "Svåraste kategori", dashboard_data["hardest_category"],
                 "Lägst träffsäkerhet under perioden", theme_settings,)
 
-            with mui.Box(key='questions', sx={"height": 260, "width": "100%", "minWidth": 0,}):
-                viz.render_question_chart(
-                dashboard_data["question_chart"],
-                palette,
-                theme_settings,)
+            viz.render_question_chart(dashboard_data["question_chart"], palette, theme_settings,)
