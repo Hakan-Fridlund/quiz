@@ -9,10 +9,11 @@ import plotly.express as px
 from pathlib import Path
 from streamlit_image_select import image_select
 from themes import (THEMES, get_palette, get_theme,
-    get_chart_theme, get_continuous_scale, style_dataframe)
+    get_chart_theme, get_continuous_scale, style_dataframe, get_mode)
 import database as db
 import quiz
 import viz
+from dashboard_view import render_dashboard
 
 MAX_QUESTIONS = 20
 
@@ -408,8 +409,10 @@ with st.sidebar:
 
     theme_settings = get_theme(st.session_state.selected_theme)
     palette = get_palette(st.session_state.selected_theme)
+    theme = get_theme(st.session_state.selected_theme)
+    theme_settings = get_theme(st.session_state.selected_theme)[get_mode()]
 
-    st.caption(theme_settings["description"])
+    st.caption(theme["description"])
 
 
 
@@ -703,7 +706,7 @@ with main_tab:
                 col1, col2 = st.columns(2)
 
                 # Progress chart
-                with col1:
+                with col2:
                     with st.container(border=True):
                         st.markdown("##### Utveckling över tid")
 
@@ -731,6 +734,15 @@ with main_tab:
                         else:
                             st.info("Det finns ännu ingen kategoristatistik.")
 
+                # Category average chart
+                with col1:
+                    with st.container(border=True):
+                        st.markdown("##### Genomsnittligt resultat per kategori")
+
+                        fig = viz.plot_category_average(category_data, palette=palette,height=400)
+
+                        st.plotly_chart(fig,use_container_width=True)
+
                 # Activity heatmap
                 with col1:
                     with st.container(border=True):
@@ -742,14 +754,7 @@ with main_tab:
 
                         st.plotly_chart(fig, use_container_width=True)
 
-                # Category average chart
-                with col2:
-                    with st.container(border=True):
-                        st.markdown("##### Genomsnittligt resultat per kategori")
 
-                        fig = viz.plot_category_average(category_data, palette=palette,height=400)
-
-                        st.plotly_chart(fig,use_container_width=True)
 
             else:
                 st.info("Du har ännu inte genomfört något quiz.")
@@ -859,6 +864,10 @@ with statistics_tab:
 
     st.divider()
     st.subheader("Global statistik")
+
+    global_data = db.get_global_progress_data(supabase)
+
+    render_dashboard(global_data=global_data, palette=palette, theme_settings=theme_settings)
 
 # --------------------------------------------------
 # ADMIN tab
@@ -1163,7 +1172,7 @@ with about_tab:
             "Tänktwist Quiz är mitt portfolioprojekt och började som en "
             "kommandoradsapplikation (CLI) i Python. Den har byggts vidare till en "
             "webbapp där målet är ett quiz med flervalsfrågor, "
-            "valbara kategorier, slumpad frågeordning och topplista i ett grafiskt interface."
+            "valbara kategorier, slumpad frågeordning och topplista i ett grafiskt interface. "
             "Både personlig och global statistik i form av dashboards, med databaslagring och webpublicering. "
             "AI har använts som stöd vid skapandet av appens animerade logotyper."
         )

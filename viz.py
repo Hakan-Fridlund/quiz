@@ -6,6 +6,7 @@ from cmcrameri import cm
 from cmap import Colormap
 from matplotlib.colors import to_hex
 import plotly.graph_objects as go
+from streamlit_elements import nivo
 
 batlow = [to_hex(cm.batlow(i / 255)) for i in range(256)]
 batlow_r = [to_hex(cm.batlow_r(i / 255)) for i in range(256)]
@@ -37,6 +38,10 @@ def plot_progress(data, palette, height=400):
         xaxis={
     "title": None,
     "tickformat": "%b %d, %Y"},)
+
+    fig.update_traces(hovertemplate="%{fullData.name}: %{y:.0f} %<extra></extra>")
+    fig.update_layout(hoverlabel=dict(font_size=14))
+    fig.update_xaxes(dtick=86400000)
 
     return fig
 
