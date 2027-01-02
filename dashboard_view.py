@@ -3,7 +3,7 @@ Dashboard view for rendering the main dashboard layout.
 """
 import pandas as pd
 import streamlit as st
-from streamlit_elements import dashboard, elements, mui
+from streamlit_elements import dashboard, elements, mui, nivo
 
 import viz
 
@@ -101,6 +101,7 @@ def render_kpi_card(key, title, value, description, theme_settings):
 
     with mui.Paper(
         key=key,
+        className="drag",
         variant="outlined",
         sx={
             "height": "100%",
@@ -115,8 +116,11 @@ def render_kpi_card(key, title, value, description, theme_settings):
             "justifyContent": "space-between",
             "color": theme_settings["font_color"],
             "containerType": "inline-size",
+            "cursor": "move",
+            "userSelect": "none",
         },
     ):
+        
         mui.Typography(
             title,
             className="drag",
@@ -176,46 +180,28 @@ def render_dashboard(global_data, palette, theme_settings):
         dashboard.Item("accuracy", 7, 0, 2, 1),
         dashboard.Item("easiest", 1, 0, 2, 1),
         dashboard.Item("hardest", 3, 0, 2, 1),
+        dashboard.Item("questions", 0, 1, 6, 3),
     ]
 
     with elements("kpi_dashboard"):
         with dashboard.Grid(layout, draggableHandle=".drag"):
-            render_kpi_card(
-                "players",
-                "Spelare",
-                dashboard_data["total_players"],
-                "Registrerade spelare",
-                theme_settings,
-            )
+            render_kpi_card("players", "Spelare", dashboard_data["total_players"],
+                "Registrerade spelare", theme_settings,)
 
-            render_kpi_card(
-                "quizzes",
-                "Genomförda quiz",
-                dashboard_data["total_quizzes"],
-                "Under vald period och kategorier",
-                theme_settings,
-            )
+            render_kpi_card("quizzes", "Genomförda quiz", dashboard_data["total_quizzes"],
+                "Under vald period och kategorier", theme_settings,)
 
-            render_kpi_card(
-                "accuracy",
-                "Träffsäkerhet",
-                f'{dashboard_data["average_result"]:.1f}%',
-                "Andel rätta svar",
-                theme_settings,
-            )
+            render_kpi_card("accuracy", "Träffsäkerhet", f'{dashboard_data["average_result"]:.1f}%',
+                "Andel rätta svar", theme_settings,)
 
-            render_kpi_card(
-                "easiest",
-                "Lättaste kategori",
-                dashboard_data["easiest_category"],
-                "Högst träffsäkerhet under perioden",
-                theme_settings,
-            )
+            render_kpi_card("easiest", "Lättaste kategori", dashboard_data["easiest_category"],
+                "Högst träffsäkerhet under perioden", theme_settings,)
 
-            render_kpi_card(
-                "hardest",
-                "Svåraste kategori",
-                dashboard_data["hardest_category"],
-                "Lägst träffsäkerhet under perioden",
-                theme_settings,
-            )
+            render_kpi_card( "hardest", "Svåraste kategori", dashboard_data["hardest_category"],
+                "Lägst träffsäkerhet under perioden", theme_settings,)
+
+            with mui.Box(key='questions', sx={"height": 260, "width": "100%", "minWidth": 0,}):
+                viz.render_question_chart(
+                dashboard_data["question_chart"],
+                palette,
+                theme_settings,)

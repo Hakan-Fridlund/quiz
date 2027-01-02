@@ -6,7 +6,7 @@ from cmcrameri import cm
 from cmap import Colormap
 from matplotlib.colors import to_hex
 import plotly.graph_objects as go
-from streamlit_elements import nivo
+from streamlit_elements import nivo, mui
 
 batlow = [to_hex(cm.batlow(i / 255)) for i in range(256)]
 batlow_r = [to_hex(cm.batlow_r(i / 255)) for i in range(256)]
@@ -216,3 +216,45 @@ def plot_category_average(data, palette, height=400):
             "<extra></extra>"))
 
     return fig
+
+
+#-----------------------------------------------------------
+# Nivo charts for dashboard
+#-------------------------------------------------------------
+
+def render_question_chart(data, palette, theme_settings):
+    """Render a horizontal Nivo bar chart of answered questions per category."""
+
+    question_data = [item for item in data if item["category"] != "Total"]
+
+    if not question_data:
+        mui.Typography("Inga data att visa.")
+        return
+
+    nivo.Bar(data=question_data, keys=["questions"], indexBy="category",
+        layout="horizontal",
+        colorBy="indexValue",
+        colors=palette,
+        margin={"top": 15, "right": 20, "bottom": 40, "left": 130},
+        padding=0.3,
+        enableGridX=True,
+        enableGridY=False,
+        axisBottom={
+            "legend": "Antal frågor",
+            "legendPosition": "middle",
+            "legendOffset": 32,
+        },
+        axisLeft={"tickSize": 0, "tickPadding": 8},
+        theme={
+            "background": theme_settings["card_background"],
+            "textColor": theme_settings["font_color"],
+            "axis": {
+                "ticks": {
+                    "text": {"fill": theme_settings["font_color"]}
+                }
+            },
+            "grid": {
+                "line": {"stroke": theme_settings["card_border"]}
+            },
+        },
+    )
