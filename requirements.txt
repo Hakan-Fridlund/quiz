@@ -53,6 +53,7 @@ rpds-py==2026.12.2
 starlette==1.11.2
 storage3==2.34.3
 streamlit==1.69.0
+streamlit-elements==0.1.0
 streamlit-image-select==0.6.0
 supabase==2.34.3
 supabase-auth==2.34.3
