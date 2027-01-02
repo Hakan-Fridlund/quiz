@@ -175,12 +175,12 @@ def render_dashboard(global_data, palette, theme_settings):
 
     # Dashboard components
     layout = [
-        dashboard.Item("players", 0, 0, 2, 1),
-        dashboard.Item("quizzes", 6, 0, 2, 1),
-        dashboard.Item("accuracy", 8, 0, 2, 1),
-        dashboard.Item("easiest", 2, 0, 2, 1),
-        dashboard.Item("hardest", 4, 0, 2, 1),
-        dashboard.Item("questions", 0, 1, 6, 3),
+        dashboard.Item("quizzes", 0, 0, 2, 1),
+        dashboard.Item("players", 0, 1, 2, 1),
+        dashboard.Item("accuracy", 0, 2, 2, 1),
+        dashboard.Item("easiest", 10, 0, 2, 1),
+        dashboard.Item("hardest", 8, 0, 2, 1),
+        dashboard.Item("questions", 2, 0, 6, 3, minW=3, minH=2),
     ]
 
     with elements("kpi_dashboard"):
