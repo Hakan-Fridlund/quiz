@@ -381,7 +381,7 @@ LOGOS = {
     "Pokal": "tanktwist_pokal.gif",
     }
 
-LOGO_THEME_SUFFIX = {"Scientific": "", "Nordic": "_nordic", "YlOrBr": "_autumn",}
+LOGO_THEME_SUFFIX = {"Scientific": "", "Nordic": "_nordic", "YlOrBr": "_autumn", "Kids": "_kids"}
 
 
 
