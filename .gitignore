@@ -11,3 +11,5 @@ venv/
 
 # Environment files
 .env
+
+dashboard_demo.py

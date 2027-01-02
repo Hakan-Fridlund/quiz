@@ -217,3 +217,68 @@ def get_progress_data(supabase, user_id):
         "category_stats": category_stats,
         "categories": categories
     }
+
+
+def get_global_progress_data(supabase):
+    """Fetch quiz, category and player data for the global dashboard."""
+    page_size = 1000
+
+    attempts = []
+    start = 0
+
+    while True:
+        response = (
+            supabase.table("quiz_attempts")
+            .select("attempt_id, completed_at, score, total_questions")
+            .order("attempt_id")
+            .range(start, start + page_size - 1)
+            .execute()
+        )
+        attempts.extend(response.data)
+
+        if len(response.data) < page_size:
+            break
+
+        start += page_size
+
+    category_stats = []
+    start = 0
+
+    while True:
+        response = (
+            supabase.table("quiz_category_stats")
+            .select("attempt_id, category_id, correct_answers, wrong_answers")
+            .order("attempt_id")
+            .order("category_id")
+            .range(start, start + page_size - 1)
+            .execute()
+        )
+        category_stats.extend(response.data)
+
+        if len(response.data) < page_size:
+            break
+
+        start += page_size
+
+    # Fetch all players
+    profiles = []
+    start = 0
+
+    while True:
+        response = (
+            supabase.table("profiles")
+            .select("user_id")
+            .order("user_id")
+            .range(start, start + page_size - 1)
+            .execute()
+        )
+        profiles.extend(response.data)
+
+        if len(response.data) < page_size:
+            break
+
+        start += page_size
+
+    categories = (supabase.table("categories").select("category_id, name").order("name").execute().data)
+
+    return {"attempts": attempts,"category_stats": category_stats,"profiles": profiles,"categories": categories}
