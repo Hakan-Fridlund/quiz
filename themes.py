@@ -22,6 +22,9 @@ nordic = ["#245B50", "#356B8C", "#788B55", "#A4B5B0", "#8995A3", "#64745F"]
 
 # Autumn – YlOrBr: brun till ljusgul
 autumn = ["#993404", "#D95F0E", "#FE9929", "#FEC44F", "#FEE391", "#FFF7BC"]
+kids = ["#C4343C", "#9F7EFC", "#03036D", "#036881", "#5D1427", "#22A097"]
+kids_dark = ["#FAA476", "#5151EC", "#42D5FA", "#8A610F", "#EA3E83", "#E8F906"]
+
 
 batlow = [to_hex(cm.batlow(i / 255)) for i in range(256)]
 batlow_r = [to_hex(cm.batlow_r(i / 255)) for i in range(256)]
@@ -40,6 +43,10 @@ CONTINUOUS_SCALES = {
     "YlOrBr": {
         "light": px.colors.sequential.YlOrBr,
         "dark": px.colors.sequential.YlOrBr_r
+    },
+    "Kids": {
+        "light": px.colors.sequential.Peach,
+        "dark": px.colors.sequential.Peach_r
     }
 }
 
@@ -112,6 +119,19 @@ THEMES = {
                        "#2B211A", "#493626", "#35291F", "#795A3D",
                        "#493626", "#35291F", "#594331", "#35291F"),
     },
+    "Kids": {
+        "description": "Glad och tydlig design för barn.",
+        "font": "Shantell Sans", "heading_font": "Schoolbell",
+        "base_radius": "16px", "button_radius": "999px",
+        "light": colors("#3D1F1F", "#C4343C", "#FFFFFF", "#FFFFFF", "#F6E1D6", "#7A4A42",
+                        "#FFFFFF", "#FDE8DC", "#FFFFFF", "#E5B29C",
+                        "#FDE0C5", "#FFFFFF", "#F2CDBA", "#FFF4EE",
+                        app_background="#FFF9F6", sidebar_background="#FEEDE3"),
+        "dark": colors("#FFF0E8", "#FAA476", "#241A1A", "#241A1A", "#4A3535", "#E0BCAE",
+                       "#241A1A", "#3F2C2C", "#241A1A", "#8A6A62",
+                       "#4D322E", "#241A1A", "#553C39", "#2E2222",
+                       app_background="#1B1213", sidebar_background="#140D0E"),
+    }
 }
 
 
@@ -131,6 +151,7 @@ def get_palette(theme_name):
         "Scientific": okabe_ito_dark if dark else okabe_ito,
         "Nordic": nordic,
         "YlOrBr": autumn[::-1] if dark else autumn,
+        "Kids": kids_dark if dark else kids,
     }
     return palettes[theme_name]
 
