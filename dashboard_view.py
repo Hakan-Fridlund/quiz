@@ -172,8 +172,8 @@ def render_dashboard(global_data, palette, theme_settings):
     # Dashboard components
     layout = [
         dashboard.Item("players", 0, 0, 1, 1),
-        dashboard.Item("quizzes", 5, 0, 1, 1),
-        dashboard.Item("accuracy", 0, 1, 1, 1),
+        dashboard.Item("quizzes", 5, 0, 2, 1),
+        dashboard.Item("accuracy", 7, 0, 2, 1),
         dashboard.Item("easiest", 1, 0, 2, 1),
         dashboard.Item("hardest", 3, 0, 2, 1),
     ]
