@@ -6,7 +6,8 @@ from cmcrameri import cm
 from cmap import Colormap
 from matplotlib.colors import to_hex
 import plotly.graph_objects as go
-from streamlit_elements import nivo
+from streamlit_elements import nivo, mui
+from contextlib import contextmanager
 
 batlow = [to_hex(cm.batlow(i / 255)) for i in range(256)]
 batlow_r = [to_hex(cm.batlow_r(i / 255)) for i in range(256)]
@@ -15,6 +16,22 @@ batlow_r_plotly = Colormap("crameri:batlow_r").to_plotly()
 
 MARKERS = ["circle", "square",  "diamond", "star", 
            "x", "cross", "triangle-down", "triangle-up"]
+
+
+@contextmanager
+def chart_card(key, theme_settings):
+    """Helper function to fix Draggable card: move by the edge, hover inside. For Nivo chart frames"""
+    with mui.Paper(key=key, className="drag", variant="outlined", sx={
+        "display": "flex", "flexDirection": "column", "boxSizing": "border-box",
+        "padding": "16px", "overflow": "hidden", "cursor": "move",
+        "borderRadius": "8px",
+        "backgroundColor": theme_settings["card_background"],
+        "borderColor": theme_settings["card_border"],
+        "color": theme_settings["font_color"],
+    }):
+        with mui.Box(className="no-drag",
+                     sx={"flex": 1, "minHeight": 0, "minWidth": 0, "cursor": "default"}):
+            yield
 
 
 def plot_progress(data, palette, height=400):
@@ -216,3 +233,61 @@ def plot_category_average(data, palette, height=400):
             "<extra></extra>"))
 
     return fig
+
+
+#-----------------------------------------------------------
+# Nivo charts for dashboard
+#-------------------------------------------------------------
+
+def render_question_chart(data, palette, theme_settings):
+    """Render a horizontal Nivo bar chart of answered questions per category."""
+
+    question_data = list(reversed([item for item in data if item["category"] != "Total"]))
+    question_data = [{**item, "label": f'{item["category"]} ({item["questions"]})'}for item in question_data]
+
+    with chart_card("questions", theme_settings):
+        mui.Typography(
+            "Antal besvarade frågor per kategori",
+            variant="h6",
+            sx={"fontWeight": 700,
+    "color": theme_settings["font_color"],
+    "textAlign": "center",
+    "width": "100%",
+    "marginBottom": "8px",},)
+
+        if not question_data:
+            mui.Typography("Inga data att visa.")
+            return
+
+        nivo.Bar(data=question_data, keys=["questions"], indexBy="label", layout="horizontal", colorBy="indexValue",
+            colors=palette[:6], margin={"top": 15, "right": 20, "bottom": 55, "left": 130}, padding=0.3,
+            enableGridX=True, enableGridY=False, enableLabel=False,
+            axisBottom={ "legend": "Antal frågor","legendPosition": "middle", "legendOffset": 42,},
+            axisLeft={"tickSize": 0, "tickPadding": 8,},
+            theme={
+                "tooltip": {
+                    "container": {
+                        "background": theme_settings["card_background"],
+                        "color": theme_settings["font_color"],
+                        "border": f'1px solid {theme_settings["card_border"]}',
+                    }
+                },
+                "background": theme_settings["card_background"],
+                "textColor": theme_settings["font_color"],
+                "axis": {
+                    "ticks": {
+                        "text": {
+                            "fill": theme_settings["font_color"],
+                            "fontWeight": 700,
+                        }
+                    },
+                    "legend": {
+                        "text": {
+                            "fill": theme_settings["font_color"],
+                            "fontWeight": 700,
+                        }
+                    },
+                },
+                "grid": {
+                    "line": {
+                        "stroke": theme_settings["card_border"]}},},)

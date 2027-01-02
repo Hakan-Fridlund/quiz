@@ -1185,7 +1185,9 @@ with about_tab:
             "användare och resultat\n"
             "- **Plotly** för interaktiva diagram.\n"
             "- **GitHub** för versionshantering"
-        )
+            "- **Streamlit Elements** för interaktiv dashboard med drag-and-drop och Nivo-diagram\n"
+            "I framtida uppdateringar planeras att byta till en dashboard i **Plotly Dash** för full interkativitet."
+        )   
 
 
         st.markdown("#### Visualiseringar")
